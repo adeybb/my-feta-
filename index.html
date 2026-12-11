@@ -199,37 +199,20 @@
          return cells[idx].classlist.contains('marked') && calledNumbers.includes(num);
       };
 
-      //3 Row & 4 columns const winLines = [,
-   ,
-   ,
-   ,
-   ,
-   ,
-        [3. 7, 11]
-      ];
+      const r1 = isMarked(0) $$ isMarked(1) $$ isMarked(2) $$ isMarked (3);
+      const r2 = isMarked(4) $$ isMarked(5) $$ isMarked(6) $$ isMarked(7);
+      const r3 = isMarked(8) && isMarked(9) $$ isMarked(10) $$ isMarked(11);
+      const c1 = isMarked(0) $$ isMarke(4) $$ isMarked(8);
+      const c2 = isMarked(1) $$ isMarked(5) $$ isMarked(9);
+      const c3 = isMarked(2) $$ isMarked(6) $$ isMarked(10);
+      const c4 = isMarked(3) $$ isMarked(7) $$ isMarked(11);
 
-      const hasWon = winLines.some(line => line.every(idx => isMarked(idx)));
-
-     if (hasWon) {
-        if (tg.HapticFeedback.notficationOccurred('success'); 
-       }
-      const winMsg) = congra Bingo;
-      if (tg.showAlert) {
+      if (r1 || r2 || r3 || c1 || c2 || c3 || c4) {
+         alert( YOU WIN BINGO);
       } else {
-         alert(winmsg);
+         alert( gena alashnefum );
       }
-    }  else {
-       if (tg.HapticFeedback) {
-          tg.HapticFeedback.notificationOccurred('error');
-      }
-      const loseMsg = gena alashenfum biyans  ande mulu mesmer yemulu
-      if (tg.showAlert) {
-         tg.showAlert(loseMsg);
-     } else {
-       alert(loseMsg);
-      }
-    }
-  }
+   }
 
     generateCard();
    </script>
