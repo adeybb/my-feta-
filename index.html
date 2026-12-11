@@ -1,24 +1,33 @@
 <!DOCTYPE html>
-<html lang="am" 
+<html lang="am">
 <head>
    <meta charset="UTF-8">
    <meta name="viewport" content="width=device-width, initial-scale=1.0">
    <title>adey feta Bingo</title>
    <script src="https://telgram.org"></script>
    <style>
-       body {
+      body {
            font-family: 'segoe UI', Tahoma, Geneva, Verdana, sans-serif;
            background-color: #121212;
-           color:#ffffff;
+           color: #ffffff;
            margin: 0;
            padding: 15px;
+           text-align: center;
        }
-       h1 { color: #f1c40f; margin-bottom:5px; }
-       .player-info { color: #2ecc71; font-size: 14px; margin-bottom: 15px; }
+       h1 { 
+          color: #f1c40f;
+          margin-bottom:5px; 
+       }
+       .player-info { 
+          color: #2ecc71;
+          font-size: 14px;
+          margin-bottom: 15px; }
        .caller-box {
            background-color: #1e1e1e;
            border-radius: 12px;
            padding: 15px
+           max-width:320px;
+          margin: 0 auto 15px auto;
        }
        .current-number {
            font-size: 42px;
@@ -62,16 +71,17 @@
            padding: 12px 24px;
            font-size: 16px;
            font-weight: bold;
-           border-redius: 8px;
+           border-redius:  8px;
            cursor: pointer;
            margin: 5px;
        }
-       .btn-bingo { background-color: #e74c3c; color: white; } 
+       .btn-bingo {
+          background-color: #e74c3c; 
+          color: white; } 
    </style> 
 </head>
 <body>
-
-   <h1> Adey feta bingo</h1>
+   <h1> Adey feta Bingo</h1>
    <div class="player-info" id="playerName">welcome!</div>
 
    <div class="caller-box">
@@ -87,72 +97,141 @@
        <div class="header-cell">A</div>
    </div>
 
-   <button class="btn btn-bingo" onclick="checkBingo()">BINGO!</button>
-   <button class="btn" onclick="generatecard()">New card</button>
+   <button class="btn btn-bingo" onclick="checkBingo()">BINGO</button>
+   <button class="btn" onclick="generateCard()">New card</button>
 
    <script>
-       const tg = window.Telegram. WebApp;
+       const tg = window.Telegram.WebApp;
        tg.expand();
        if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-           document.getElementById('playerName').innerText = "player: " + tg. initDataUnsafe.user.first_name;
+           document.getElementById('playerName').innerText =
+              "player: " + tg. initDataUnsafe.user.first_name;
        }
 
-       let calledNumbers = []
+       let calledNumbers = [];
        const maxNumber = 200;
 
        function getRandomNumbers(min, max, count) {
-           let nums =[];
+           const nums =[];
            while (nums. length < count) {
-               let r =Math.floor(Math.random() * (max - min +1)) + min;
-               if (!nums.includes(r)) nums.push(r);
+               const r =Math.floor(Math.random() * (max - min +1)) + min;
+               if (!nums.includes(r)) }
+                 nums.push(r);
            }
-           function generateCard() {
+      return num;
+      }
+          function generateCard() {
                const board = document.getElementById('board');
                while (board.children.length > 4) {
                    board.removeChild(board.lastChild);
                }
+             
               calledNumbers = [];
               document.getElementById('calledNumber').innerText = "--";
-           const cols = [
+             
+             const cols = [
                getRandomNumbers(1, 50, 3),
                getRandomNumbers(51, 100, 3),
                getRandomNumbers(101, 150, 3),
                getRandomNumbers(151, 200, 3)
-             }
+             };
 
              for (let row = 0; row < 3; row++) {
                  for (let col = 0; col < 4; col++) {
-                     const cell =document.creatElement('div');
+                     const cell = document.creatElement('div');
                      cell.className = 'cell';
-                     cell.innerText = cols[col][row];
-                     cell.onclick = function () {
-                        this.classList.toggle('marked');
-                     };
-                     board.appendChild(cell);
-                 }
+                    const num = cols[col][row];
+                     cell.innerText = num;
+                     cell.dateset.number = num;
+
+                     cell.oncink=function () {
+                       if (callednumbers.includes(num) {
+                          this.classlist.toggle('marked');
+                          if (tg.HapticFeedback) {
+                             tg.HapticFeedback.impact0ccurred('light');
+                          }
+                       } else { 
+                          const msg ="(Not called yet)";
+                          if (tg.showAlert(msg);
+                            tg,showAlert(msg);
+                       } eles {
+                        alert(msg);
+                       }
+                     }
+                 };
+
+                board.appendChild(cell);
              }
-     }
+           }|
+         }
   
       function callNextNumber() {
           if (calledNumbers.length >= maxNumber) {
-              alert("All 200 numbers called!");
-              return
+              const msg =("All 200 numbers called!");
+              if (tg,showAlert) {
+               tg.showAlert(msg) ; 
+             } else {
+               alert(msg);
+              }
+              return;
           }
+         
           let num;
           do {
               num = Math.floor(Math.random() * maxNumber) + 1;
           } while (calledNumbers.includes(num));
 
           calledNumbers.push(num);
-          let letter = num <= 50 ? 'F' : num <= 100 ? 'E' : num <= 150 ? 'T' : 'A';
-          decument.getElementById('calledNumber').innerText =letter + "-" + num;
-      }
+          const letter = num <= 50 ? 'F' : num <= 100 ? 'E' : num <= 150 ? 'T' : 'A';
+          document.getElementById('calledNumber').innerText =letter + "-" + num;
 
+         if (tg.HapticFeedback) {
+            tg.HapticFeedback.selectionChanged();
+         }
+      }
+   
       function checkBingo() {
-          alert("congratulation! BINGO!");
-      }
+         const cells = Array.from(document.querySelectorALL('.cell'));
+         if (cells.length == 0) return;
 
-      generateCard();
+         const isMarked = (idx) => {
+          const num = parseInt(cells[idx].dataset.number, 10);
+         return cells[idx].classlist.contains('marked') && calledNumbers.includes(num);
+      };
+
+      //3 Row & 4 columns const winLines = [,
+   ,
+   ,
+   ,
+   ,
+   ,
+        [3. 7, 11]
+      ];
+
+      const hasWon = winLines.some(line => line.every(idx => isMarked(idx)));
+
+     if (hasWon) {
+        if (tg.HapticFeedback.notficationOccurred('success'); 
+       }
+      const winMsg) = congra Bingo;
+      if (tg.showAlert) {
+      } else {
+         alert(winmsg);
+      }
+    }  else {
+       if (tg.HapticFeedback) {
+          tg.HapticFeedback.notificationOccurred('error');
+      }
+      const loseMsg = gena alashenfum biyans  ande mulu mesmer yemulu
+      if (tg.showAlert) {
+         tg.showAlert(loseMsg);
+     } else {
+       alert(loseMsg);
+      }
+    }
+  }
+
+    generateCard();
    </script>
 </body>
 </html>
