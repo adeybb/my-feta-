@@ -593,6 +593,15 @@
     await sb.from("bingo_rounds").update({ taken_cartelas: takenCartelas }).eq("id", roundId);
     loadWallet(); renderCartelas(); renderBoard();
     toast(`✅ ካርቴላ #${myCartela} ተገዝቷል!`);
+    if (!autoTimer) {
+    toast("⏳ ጨዋታው በ5 ሰከንድ ውስጥ በራሱ ይጀምራል!");
+    setTimeout(() => {
+      if (!autoTimer) {
+        drawBall();
+        autoTimer = setInterval(drawBall, 3000);
+      }
+    }, 5000);
+  }
   };
 
   async function drawBall() {
