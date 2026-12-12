@@ -561,7 +561,8 @@
         return toast(`✅ ${res.amount} ETB በራሱ (Auto) ገብቷል!`);
       }
     } catch (_) {}
-
+const { data: dup } = await sb.from("deposit_requests").select("id").eq("tx_ref", ref).in("status", ["approved", "pending"]);
+    if (dup && dup.length > 0) return toast("Already used!");
     const { error } = await sb.from("deposit_requests").insert({ username, method: "Telebirr", amount: amt, tx_ref: ref, status: "pending" });
     if (error) return alert("Error: " + error.message);
     e.target.reset(); loadMyDeposits();
