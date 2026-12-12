@@ -555,6 +555,7 @@
       const winCartela = myCartela; myCartela = null;
       await sb.from("wallets").update({ balance: Number(wallet.balance) + prize }).eq("id", wallet.id);
       await sb.from("transactions").insert({ wallet_id: wallet.id, tx_type: "win", amount: prize, detail: `ቢንጎ አሸነፉ! (#${winCartela})` });
+      await sb.from("bingo_rounds").update({ status: `win|${username}|${winCartela}|${prize}` }).eq("id", roundId);
       toast(`🎉 BINGO! ${prize} ETB አሸንፈዋል!`);
       if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
       loadWallet();
@@ -572,6 +573,12 @@
       drawnBalls = data[0].drawn_balls || [];
       takenCartelas = data[0].taken_cartelas || {};
       renderCartelas(); renderBoard(); renderCaller();
+      if (String(data[0].status || "").startsWith("win|") && window._lastWinRound !== roundId) {
+      window._lastWinRound = roundId;
+      const [, wUser, wCard, wPrize] = data[0].status.split("|");
+      if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+      alert(`🎉 BINGO!\nአሸናፊ: ${wUser}\nካርቴላ: #${wCard}\nሽልማት: ${wPrize} ETB`);
+    }
     }
   }
 
