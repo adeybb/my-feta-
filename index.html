@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ፈታ ቢንጎ (Feta Bingo) — ባለንስ፣ ዴፖዚት እና ዊዝድሮ</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <style>
     :root {
       --bg: #0b1020;
@@ -625,6 +627,7 @@
       </div>
 
       <div class="topbar-actions">
+        <span id="dbBadge" class="pill-btn" style="cursor:default;">💾 Local</span>
         <button id="soundToggle" class="pill-btn" type="button">🔊 <span data-i18n="soundOn">ድምፅ በርቷል</span></button>
         <button id="langToggle" class="pill-btn" type="button">🌐 English</button>
       </div>
@@ -726,7 +729,9 @@
           <select id="depositMethod" class="select">
             <option value="Telebirr">Telebirr (ቴሌብር)</option>
             <option value="CBE Birr">CBE Birr (ሲቢኢ ብር)</option>
-            <option value="Mpesa Brr">Mpesa Birr (Mpesa Birr)</option>
+            <option value="Mpesa">Mpesa (ኤም-ፔሳ)</option>
+            <option value="Chapa">Chapa / Bank Card</option>
+            <option value="Amole">Amole / Dashen</option>
           </select>
         </div>
 
@@ -757,7 +762,7 @@
           <select id="withdrawMethod" class="select">
             <option value="Telebirr">Telebirr (ቴሌብር)</option>
             <option value="CBE Bank">Commercial Bank of Ethiopia (CBE)</option>
-            <option value="Mpesa Bank"> (Mpesa)</option>
+            <option value="Mpesa">Mpesa (ኤም-ፔሳ)</option>
           </select>
         </div>
 
@@ -804,6 +809,115 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
+    // ========================================================
+    // SUPABASE SETTINGS: Paste your Project URL & Anon Key here
+    // ========================================================
+    const SUPABASE_URL = "https://njvpyyemxvjrvbijrnqr.supabase.co/rest/v1/";
+    const SUPABASE_ANON_KEY = "sb_publishable_a5RqQv3jt_EC8aaTB6VNVA_u-ElMsOM";
+    // Automatically use Telegram user if opened inside Telegram Mini App
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      try { tg.ready(); tg.expand(); } catch (e) {}
+    }
+    const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+    const ACTIVE_USERNAME = tgUser ? (tgUser.username || ("tg_" + tgUser.id)) : "player1";
+
+    let sb = null;
+    let walletId = null;
+
+    function isSupabaseConfigured() {
+      return (
+        typeof window.supabase !== "undefined" &&
+        SUPABASE_URL.startsWith("https://") &&
+        !SUPABASE_URL.includes("YOUR_SUPABASE") &&
+        SUPABASE_ANON_KEY.length > 20 &&
+        !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE")
+      );
+    }
+
+    async function initSupabase() {
+      const badge = document.getElementById("dbBadge");
+      if (!isSupabaseConfigured()) {
+        if (badge) badge.textContent = "💾 Local";
+        return;
+      }
+      try {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        let { data: wallet, error } = await sb
+          .from("wallets")
+          .select("*")
+          .eq("username", ACTIVE_USERNAME)
+          .maybeSingle();
+
+        if (error) throw error;
+        if (!wallet) {
+          const { data: created, error: createErr } = await sb
+            .from("wallets")
+            .insert({ username: ACTIVE_USERNAME, balance: 1000.00 })
+            .select()
+            .single();
+          if (createErr) throw createErr;
+          wallet = created;
+        }
+        if (wallet) {
+          walletId = wallet.id;
+          state.balance = Number(wallet.balance);
+          state.totalDeposited = Number(wallet.total_deposited);
+          state.totalWithdrawn = Number(wallet.total_withdrawn);
+        }
+
+        const { data: txs } = await sb
+          .from("transactions")
+          .select("*")
+          .eq("wallet_id", walletId)
+          .order("created_at", { ascending: false })
+          .limit(50);
+
+        if (Array.isArray(txs)) {
+          state.transactions = txs.map((row) => ({
+            id: row.id,
+            type: row.tx_type,
+            amount: Number(row.amount),
+            detail: row.detail,
+            time: new Date(row.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          }));
+        }
+
+        if (badge) {
+          badge.textContent = "🟢 Supabase";
+          badge.style.borderColor = "rgba(16, 185, 129, 0.5)";
+        }
+        render();
+      } catch (err) {
+        if (badge) badge.textContent = "⚠️ DB Offline";
+      }
+    }
+
+    async function syncWalletToSupabase(txType, txAmount, txDetail) {
+      if (!sb || !walletId) return;
+      try {
+        await sb
+          .from("wallets")
+          .update({
+            balance: state.balance,
+            total_deposited: state.totalDeposited,
+            total_withdrawn: state.totalWithdrawn
+          })
+          .eq("id", walletId);
+
+        if (txType && txAmount > 0) {
+          await sb.from("transactions").insert({
+            wallet_id: walletId,
+            tx_type: txType,
+            amount: txAmount,
+            detail: txDetail
+          });
+        }
+      } catch (e) {
+        // Keep local state if network fails
+      }
+    }
+
     // --- Translations (Amharic / English) ---
     const I18N = {
       am: {
@@ -1034,6 +1148,7 @@
         detail,
         time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
       });
+      syncWalletToSupabase(type, amount, detail);
     }
 
     // --- Bingo Logic ---
@@ -1422,6 +1537,7 @@
     // Init
     loadState();
     render();
+    initSupabase();
   </script>
 </body>
 </html>
