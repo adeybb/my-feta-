@@ -339,6 +339,7 @@
     </div>
   </div>
 </div>
+  <div id="adminWithdraws" style="margin-top:12px;"></div>
     <h2 style="margin-bottom:10px">🔐 Admin — የዴፖዚት ማረጋገጫ</h2>
     <p style="color:var(--muted);margin-bottom:14px;font-size:0.88rem">ተጫዋቹ ወደ 0945212390 መላኩን Telebirr SMS ላይ አይተህ <b>Approve</b> ተጫን።</p>
     <div id="adminRequestsList"></div>
@@ -705,6 +706,19 @@ const { data: dup } = await sb.from("deposit_requests").select("id").eq("tx_ref"
     document.getElementById("anaJackpot").textContent = Number(r.jackpot || r.pot || 0).toFixed(2) + " ETB";
     document.getElementById("anaPlayers").textContent = `${taken.length} / 100`;
     document.getElementById("anaStatus").textContent = status;
+    const [{ data: wList }, { data: wTxs }] = await Promise.all([
+      sb.from("wallets").select("id, username"),
+      sb.from("transactions").select("wallet_id, amount, detail, created_at").eq("tx_type", "withdraw").order("created_at", { ascending: false }).limit(15)
+    ]);
+    const wMap = Object.fromEntries((wList || []).map(w => [w.id, w.username]));
+    const box = document.getElementById("adminWithdraws");
+    if (box) {
+      box.innerHTML = `<h4 style="margin:12px 0 8px;">💸 የቅርብ ጊዜ ውዝድሮ ጥያቄዎች</h4>` + (
+        (wTxs && wTxs.length)
+          ? wTxs.map(t => `<div class="ana-card" style="text-align:left;margin-bottom:8px;"><b>${wMap[t.wallet_id] || "User"}</b> — <span style="color:#f87171;font-weight:700;">${t.amount} ETB</span><br><small style="color:#9ca3af;">${t.detail || ""}</small></div>`).join("")
+          : `<div class="ana-sub">ምንም የውዝድሮ ጥያቄ የለም</div>`
+      );
+    }
   } catch (e) {
     console.error("Analytics error:", e);
   }
