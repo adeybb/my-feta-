@@ -548,7 +548,8 @@
     const amt = Number(document.getElementById("depositAmount").value);
     const ref = document.getElementById("depositTxRef").value.trim();
     if (amt <= 0 || !ref) return toast("መጠን እና SMS ID ያስገቡ!");
-    await sb.from("deposit_requests").insert({ username, method: "Telebirr", amount: amt, tx_ref: ref, status: "pending" });
+  const { error } = await sb.from("deposit_requests").insert({ username, method: "Telebirr", amount: amt, tx_ref: ref, status: "pending" });
+    if (error) return alert("Error: " + error.message);
     e.target.reset(); loadMyDeposits();
     toast("⏳ ጥያቄዎ ተልኳል! Admin ሲያረጋግጥ ባለንስዎ ይጨምራል።");
   };
