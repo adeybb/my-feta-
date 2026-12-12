@@ -49,6 +49,7 @@
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-green { background: var(--green); color: #052e16; }
     .btn-amber { background: var(--amber); color: #451a03; }
+    .btn-red { background: var(--red); color: #fff; }
     .btn-ghost { background: rgba(255,255,255,0.07); color: var(--text); border: 1px solid var(--border); }
     .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .stat-box { background: rgba(11,16,32,0.55); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
@@ -90,7 +91,6 @@
     .bingo-cell.drawn-hint { border-color: var(--amber); }
     .bingo-cell.marked { background: linear-gradient(135deg, #6366f1, #8b5cf6); border-color: #a5b4fc; }
     .bingo-cell.free { background: linear-gradient(135deg, #10b981, #059669); font-size: 0.82rem; cursor: default; }
-    .bingo-cell.win-cell { background: linear-gradient(135deg, #f59e0b, #ef4444); }
     .caller-box { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 16px; text-align: center; margin-bottom: 12px; }
     .caller-ball {
       width: 84px; height: 84px; margin: 0 auto 10px; border-radius: 50%;
@@ -104,23 +104,16 @@
     .input, .select { width: 100%; background: var(--bg); border: 1px solid rgba(255,255,255,0.15); border-radius: 10px; padding: 11px; color: var(--text); font-size: 0.96rem; }
     .preset-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 7px; }
     .chip { background: rgba(255,255,255,0.07); border: 1px solid var(--border); color: var(--text); padding: 5px 10px; border-radius: 8px; font-size: 0.8rem; cursor: pointer; }
-    .error-msg { background: rgba(239,68,68,0.15); color: #fca5a5; padding: 9px 12px; border-radius: 9px; font-size: 0.85rem; margin-bottom: 10px; display: none; }
-    .error-msg.show { display: block; }
-    .tx-item { display: flex; justify-content: space-between; align-items: center; background: var(--bg); border: 1px solid var(--border); padding: 11px 14px; border-radius: 11px; margin-bottom: 8px; }
+    .tx-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--bg); border: 1px solid var(--border); padding: 11px 14px; border-radius: 11px; margin-bottom: 8px; }
     .toast {
       position: fixed; bottom: 18px; right: 18px; background: #1e293b; color: #fff;
       padding: 11px 16px; border-radius: 10px; font-weight: 600; opacity: 0; transition: 0.25s; pointer-events: none; z-index: 99;
     }
     .toast.show { opacity: 1; }
-
-    /* TV Mode */
     .tv-board { display: none; margin-top: 16px; background: var(--bg); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
     .tv-master-grid { display: grid; grid-template-columns: repeat(15, 1fr); gap: 6px; margin-top: 12px; }
     @media (max-width: 760px) { .tv-master-grid { grid-template-columns: repeat(8, 1fr); } }
-    .tv-num {
-      text-align: center; padding: 8px 0; border-radius: 8px; font-weight: 800; font-size: 0.95rem;
-      background: #161f3d; color: #64748b; border: 1px solid rgba(255,255,255,0.06);
-    }
+    .tv-num { text-align: center; padding: 8px 0; border-radius: 8px; font-weight: 800; font-size: 0.95rem; background: #161f3d; color: #64748b; border: 1px solid rgba(255,255,255,0.06); }
     .tv-num.called { background: var(--amber); color: #451a03; border-color: #fde68a; }
     body.tv-mode .balance-card, body.tv-mode .tabs, body.tv-mode .cartela-section, body.tv-mode .board-wrap { display: none !important; }
     body.tv-mode .bingo-layout { grid-template-columns: 1fr; }
@@ -134,22 +127,22 @@
     <div class="brand">
       <div class="brand-icon">FB</div>
       <div>
-        <h1 data-i18n="title">ፈታ ቢንጎ (Feta Bingo)</h1>
-        <p data-i18n="sub">1–100 ካርቴላ፣ ባለንስ እና Live ጨዋታ</p>
+        <h1>ፈታ ቢንጎ (Feta Bingo)</h1>
+        <p id="userBadge">1–100 ካርቴላ እና Live ጨዋታ</p>
       </div>
     </div>
     <div class="actions">
       <span id="dbBadge" class="pill">💾 Local</span>
       <button id="tvToggle" class="pill" type="button">📺 TV Mode</button>
+      <button id="adminToggle" class="pill" type="button">🔐 Admin</button>
       <button id="soundToggle" class="pill" type="button">🔊 ድምፅ</button>
-      <button id="langToggle" class="pill" type="button">🌐 English</button>
     </div>
   </header>
 
   <section class="balance-card">
     <div>
-      <small style="color:var(--muted)" data-i18n="balLabel">ያለዎት ባለንስ</small>
-      <div class="balance-amount"><span id="balanceValue">1,000.00</span><span>ETB</span></div>
+      <small style="color:var(--muted)">ያለዎት ባለንስ</small>
+      <div class="balance-amount"><span id="balanceValue">0.00</span><span>ETB</span></div>
       <div class="actions">
         <button class="btn btn-primary" type="button" data-goto="bingo">🎱 ተጫወት</button>
         <button class="btn btn-green" type="button" data-goto="deposit">＋ ዴፖዚት</button>
@@ -218,7 +211,6 @@
           </div>
         </div>
 
-        <div id="bingoError" class="error-msg"></div>
         <div class="actions">
           <button id="buyCardBtn" type="button" class="btn btn-green" style="flex:1">ካርቴላ ግዛ</button>
           <button id="drawBallBtn" type="button" class="btn btn-primary" style="flex:1">ኳስ አውጣ</button>
@@ -232,25 +224,22 @@
   <section id="panel-deposit" class="panel">
     <h2 style="margin-bottom:10px">ገንዘብ ማስገባት (Deposit)</h2>
     <div class="stat-box" style="margin-bottom:14px">
-      <small>Deposit Account</small>
-      <p>Telebirr: <b>0945212390</b> (Milkana)</p>
+      <small>1. መጀመሪያ ወደዚህ Telebirr አካውንት ብር ይላኩ</small>
+      <p style="margin-top:5px;font-size:1rem">📱 <b>Telebirr:</b> <code>0945212390</code> (Milkana)</p>
     </div>
     <form id="depositForm" style="max-width:480px">
       <div class="field">
-        <label>የክፍያ ዘዴ</label>
-        <select id="depositMethod" class="select">
-          <option value="Telebirr">Telebirr (ቴሌብር)</option>
-          <option value="CBE Birr">CBE Birr (ሲቢኢ ብር)</option>
-          <option value="Mpesa">Mpesa (ኤም-ፔሳ)</option>
-        </select>
+        <label>የላኩት መጠን (ETB)</label>
+        <input id="depositAmount" class="input" type="number" min="1" required placeholder="ለምሳሌ፡ 100" />
       </div>
       <div class="field">
-        <label>መጠን (ETB)</label>
-        <input id="depositAmount" class="input" type="number" min="1" required placeholder="500" />
+        <label>2. የTelebirr SMS Transaction ID ያስገቡ</label>
+        <input id="depositTxRef" class="input" type="text" required placeholder="ለምሳሌ፡ BKE9X2M1..." />
       </div>
-      <div id="depositError" class="error-msg"></div>
-      <button type="submit" class="btn btn-green">ዴፖዚት አረጋግጥ</button>
+      <button type="submit" class="btn btn-green">ማረጋገጫ ላክ (Submit)</button>
     </form>
+    <h3 style="margin:18px 0 8px;font-size:0.95rem">የእኔ የዴፖዚት ጥያቄዎች</h3>
+    <div id="myDepositRequests"></div>
   </section>
 
   <section id="panel-withdraw" class="panel">
@@ -261,7 +250,6 @@
         <select id="withdrawMethod" class="select">
           <option value="Telebirr">Telebirr (ቴሌብር)</option>
           <option value="CBE Bank">CBE Bank</option>
-          <option value="Mpesa">Mpesa (ኤም-ፔሳ)</option>
         </select>
       </div>
       <div class="field">
@@ -272,7 +260,6 @@
         <label>መጠን (ETB)</label>
         <input id="withdrawAmount" class="input" type="number" min="1" required placeholder="250" />
       </div>
-      <div id="withdrawError" class="error-msg"></div>
       <button type="submit" class="btn btn-amber">ዊዝድሮ ጠይቅ</button>
     </form>
   </section>
@@ -281,30 +268,46 @@
     <h2 style="margin-bottom:12px">የግብይት ታሪክ (History)</h2>
     <div id="txList"></div>
   </section>
+
+  <section id="panel-admin" class="panel">
+    <h2 style="margin-bottom:10px">🔐 Admin — የዴፖዚት ማረጋገጫ</h2>
+    <p style="color:var(--muted);margin-bottom:14px;font-size:0.88rem">ተጫዋቹ ወደ 0945212390 መላኩን Telebirr SMS ላይ አይተህ <b>Approve</b> ተጫን።</p>
+    <div id="adminRequestsList"></div>
+  </section>
 </div>
 <div id="toast" class="toast"></div>
 
 <script>
   const SUPABASE_URL = "https://njvpyyemxvjrvbijrnqr.supabase.co";
-  const SUPABASE_ANON_KEY = "sb_publishable_a5RqQv3jt_EC8aaTB6VNVA_u-ElMsOM";
+  const SUPABASE_ANON_KEY = "sb_publishable_a5RqQv3jt_EC8aaTB6VNVA_u-E1MsOM";
+  const ADMIN_PIN = "1234";
 
   const tg = window.Telegram && window.Telegram.WebApp;
   if (tg) { tg.ready(); tg.expand(); }
-  const username = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && (tg.initDataUnsafe.user.username || tg.initDataUnsafe.user.first_name)) || "Player_" + Math.floor(1000 + Math.random() * 9000);
+  const savedGuest = localStorage.getItem("feta_guest") || ("Player_" + Math.floor(1000 + Math.random() * 9000));
+  localStorage.setItem("feta_guest", savedGuest);
+  const username = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && (tg.initDataUnsafe.user.username || ("tg_" + tg.initDataUnsafe.user.id))) || savedGuest;
+  document.getElementById("userBadge").textContent = "ተጫዋች: " + username;
 
-  let sb = null;
-  if (SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.includes("YOUR_")) {
-    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    document.getElementById("dbBadge").textContent = "🟢 Supabase";
-  }
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  document.getElementById("dbBadge").textContent = "🟢 Supabase";
 
-  let state = JSON.parse(localStorage.getItem("feta_wallet") || '{"balance":1000,"dep":0,"wd":0,"tx":[]}');
+  let wallet = { id: null, balance: 0, total_deposited: 0, total_withdrawn: 0 };
   let selectedCartela = 1, myCartela = null, takenCartelas = {}, drawnBalls = [], roundId = null, autoTimer = null, soundOn = true;
   let marked = new Set(["2-2"]);
 
   if (new URLSearchParams(location.search).get("tv") === "1") document.body.classList.add("tv-mode");
   document.getElementById("tvToggle").onclick = () => document.body.classList.toggle("tv-mode");
-  document.getElementById("soundToggle").onclick = (e) => { soundOn = !soundOn; e.target.textContent = soundOn ? "🔊 ድምፅ" : "🔇 ድምፅ ጠፍቷል"; };
+  document.getElementById("soundToggle").onclick = (e) => { soundOn = !soundOn; e.target.textContent = soundOn ? "🔊 ድምፅ" : "🔇 ጠፍቷል"; };
+
+  document.getElementById("adminToggle").onclick = () => {
+    const pin = prompt("Admin PIN ያስገቡ (1234):");
+    if (pin !== ADMIN_PIN) return toast("❌ የተሳሳተ PIN!");
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    document.getElementById("panel-admin").classList.add("active");
+    loadAdminRequests();
+  };
 
   function toast(msg) {
     const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show");
@@ -343,10 +346,76 @@
     return grid;
   }
 
-  function ballLabel(n) {
-    const letters = ["B","I","N","G","O"];
-    return letters[Math.floor((n - 1) / 15)] + "-" + n;
+  function ballLabel(n) { return ["B","I","N","G","O"][Math.floor((n - 1) / 15)] + "-" + n; }
+
+  async function loadWallet() {
+    let { data } = await sb.from("wallets").select("*").eq("username", username).maybeSingle();
+    if (!data) {
+      const ins = await sb.from("wallets").insert({ username, balance: 0, total_deposited: 0, total_withdrawn: 0 }).select().single();
+      data = ins.data;
+    }
+    if (data) {
+      wallet = data;
+      document.getElementById("balanceValue").textContent = Number(wallet.balance).toLocaleString("en-US", {minimumFractionDigits:2});
+      document.getElementById("totalDepositValue").textContent = Number(wallet.total_deposited).toFixed(2) + " ETB";
+      document.getElementById("totalWithdrawValue").textContent = Number(wallet.total_withdrawn).toFixed(2) + " ETB";
+    }
+    loadMyDeposits();
+    loadHistory();
   }
+
+  async function loadMyDeposits() {
+    const { data } = await sb.from("deposit_requests").select("*").eq("username", username).order("id", { ascending: false }).limit(10);
+    const el = document.getElementById("myDepositRequests");
+    el.innerHTML = (data && data.length) ? data.map(r =>
+      `<div class="tx-item"><div><b>${r.amount} ETB</b> (ID: ${r.tx_ref})</div><span>${r.status === 'approved' ? '✅ ጸድቋል' : r.status === 'rejected' ? '❌ ተሰርዟል' : '⏳ በመጠባበቅ ላይ'}</span></div>`
+    ).join("") : "<p style='color:var(--muted)'>ምንም ጥያቄ የለም።</p>";
+  }
+
+  async function loadHistory() {
+    if (!wallet.id) return;
+    const { data } = await sb.from("transactions").select("*").eq("wallet_id", wallet.id).order("id", { ascending: false }).limit(20);
+    document.getElementById("txList").innerHTML = (data && data.length) ? data.map(t =>
+      `<div class="tx-item"><div><b>${t.detail}</b><br><small style="color:var(--muted)">${new Date(t.created_at).toLocaleString()}</small></div><b>${(t.tx_type==='deposit'||t.tx_type==='win')?'+':'-'}${t.amount} ETB</b></div>`
+    ).join("") : "<p style='color:var(--muted)'>ምንም ግብይት የለም።</p>";
+  }
+
+  async function loadAdminRequests() {
+    const { data } = await sb.from("deposit_requests").select("*").eq("status", "pending").order("id", { ascending: true });
+    const el = document.getElementById("adminRequestsList");
+    if (!data || !data.length) { el.innerHTML = "<p style='color:var(--muted)'>ምንም የሚጠብቅ ጥያቄ የለም።</p>"; return; }
+    el.innerHTML = data.map(r => `
+      <div class="tx-item">
+        <div><b>${r.username}</b> — <span style="color:var(--green)">${r.amount} ETB</span><br><small>SMS ID: <b>${r.tx_ref}</b></small></div>
+        <div class="actions">
+          <button class="btn btn-green" onclick="approveReq(${r.id}, '${r.username}', ${r.amount}, '${r.tx_ref}')">✅ Approve</button>
+          <button class="btn btn-red" onclick="rejectReq(${r.id})">❌ Reject</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  window.approveReq = async (reqId, user, amt, ref) => {
+    let { data: w } = await sb.from("wallets").select("*").eq("username", user).maybeSingle();
+    if (!w) {
+      const ins = await sb.from("wallets").insert({ username: user, balance: 0, total_deposited: 0, total_withdrawn: 0 }).select().single();
+      w = ins.data;
+    }
+    await sb.from("wallets").update({
+      balance: Number(w.balance) + Number(amt),
+      total_deposited: Number(w.total_deposited) + Number(amt)
+    }).eq("id", w.id);
+    await sb.from("transactions").insert({ wallet_id: w.id, tx_type: "deposit", amount: amt, detail: `Telebirr (${ref})` });
+    await sb.from("deposit_requests").update({ status: "approved" }).eq("id", reqId);
+    toast(`✅ ለ ${user} ${amt} ETB ጨምሯል!`);
+    loadAdminRequests(); loadWallet();
+  };
+
+  window.rejectReq = async (reqId) => {
+    await sb.from("deposit_requests").update({ status: "rejected" }).eq("id", reqId);
+    toast("❌ ጥያቄው ተሰርዟል።");
+    loadAdminRequests();
+  };
 
   function renderCartelas() {
     const el = document.getElementById("cartelaGrid"); el.innerHTML = "";
@@ -364,8 +433,7 @@
   }
 
   function renderBoard() {
-    const activeNum = myCartela || selectedCartela;
-    const board = getBoard(activeNum);
+    const board = getBoard(myCartela || selectedCartela);
     const el = document.getElementById("bingoGrid"); el.innerHTML = "";
     board.forEach((val, idx) => {
       const r = Math.floor(idx / 5), c = idx % 5, key = r + "-" + c;
@@ -373,10 +441,7 @@
       if (val === "FREE") { cell.classList.add("free"); cell.textContent = "FREE"; }
       else {
         cell.textContent = val;
-        if (drawnBalls.includes(val)) {
-          cell.classList.add("drawn-hint");
-          if (myCartela) marked.add(key);
-        }
+        if (drawnBalls.includes(val)) { cell.classList.add("drawn-hint"); if (myCartela) marked.add(key); }
         if (marked.has(key)) cell.classList.add("marked");
         cell.onclick = () => {
           if (!myCartela) return toast("መጀመሪያ ካርቴላ ይግዙ!");
@@ -400,7 +465,7 @@
     }
   }
 
-  function checkWin() {
+  async function checkWin() {
     if (!myCartela) return;
     const lines = [
       ["0-0","0-1","0-2","0-3","0-4"],["1-0","1-1","1-2","1-3","1-4"],["2-0","2-1","2-2","2-3","2-4"],
@@ -410,36 +475,17 @@
       ["0-0","1-1","2-2","3-3","4-4"],["0-4","1-3","2-2","3-1","4-0"]
     ];
     if (lines.some(line => line.every(k => marked.has(k)))) {
-      const bet = Number(document.getElementById("bingoBet").value) || 20;
-      const prize = bet * 5;
-      addTx("win", prize, `ቢንጎ አሸነፉ! (ካርቴላ #${myCartela})`);
+      const prize = (Number(document.getElementById("bingoBet").value) || 20) * 5;
+      const winCartela = myCartela; myCartela = null;
+      await sb.from("wallets").update({ balance: Number(wallet.balance) + prize }).eq("id", wallet.id);
+      await sb.from("transactions").insert({ wallet_id: wallet.id, tx_type: "win", amount: prize, detail: `ቢንጎ አሸነፉ! (#${winCartela})` });
       toast(`🎉 BINGO! ${prize} ETB አሸንፈዋል!`);
-      myCartela = null;
       if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+      loadWallet();
     }
   }
 
-  function renderWallet() {
-    localStorage.setItem("feta_wallet", JSON.stringify(state));
-    document.getElementById("balanceValue").textContent = state.balance.toLocaleString("en-US", {minimumFractionDigits:2});
-    document.getElementById("totalDepositValue").textContent = state.dep.toFixed(2) + " ETB";
-    document.getElementById("totalWithdrawValue").textContent = state.wd.toFixed(2) + " ETB";
-    document.getElementById("txList").innerHTML = state.tx.length ? state.tx.map(t =>
-      `<div class="tx-item"><div><strong>${t.detail}</strong><br><small style="color:var(--muted)">${t.time}</small></div><strong>${t.sign}${t.amount} ETB</strong></div>`
-    ).join("") : "<p style='color:var(--muted)'>ምንም ግብይት የለም።</p>";
-  }
-
-  function addTx(type, amount, detail) {
-    const sign = (type === "deposit" || type === "win") ? "+" : "-";
-    state.balance += (sign === "+" ? amount : -amount);
-    if (type === "deposit") state.dep += amount;
-    if (type === "withdraw") state.wd += amount;
-    state.tx.unshift({ type, amount, detail, sign, time: new Date().toLocaleTimeString() });
-    renderWallet();
-  }
-
   async function syncRound() {
-    if (!sb) return;
     let { data } = await sb.from("bingo_rounds").select("*").order("id", { ascending: false }).limit(1);
     if (!data || !data.length) {
       const ins = await sb.from("bingo_rounds").insert({ status: "waiting", drawn_balls: [], taken_cartelas: {} }).select().single();
@@ -455,14 +501,13 @@
 
   document.getElementById("buyCardBtn").onclick = async () => {
     const bet = Number(document.getElementById("bingoBet").value);
-    if (bet < 5 || bet > state.balance) return toast("በቂ ባለንስ የለዎትም!");
+    if (bet < 5 || bet > Number(wallet.balance)) return toast("በቂ ባለንስ የለዎትም! መጀመሪያ ዴፖዚት ያድርጉ።");
     if (takenCartelas[selectedCartela]) return toast("ይህ ካርቴላ ተይዟል!");
-    myCartela = selectedCartela;
-    takenCartelas[myCartela] = username;
-    marked = new Set(["2-2"]);
-    addTx("bet", bet, `ካርቴላ #${myCartela} ግዢ`);
-    if (sb && roundId) await sb.from("bingo_rounds").update({ taken_cartelas: takenCartelas }).eq("id", roundId);
-    renderCartelas(); renderBoard();
+    myCartela = selectedCartela; takenCartelas[myCartela] = username; marked = new Set(["2-2"]);
+    await sb.from("wallets").update({ balance: Number(wallet.balance) - bet }).eq("id", wallet.id);
+    await sb.from("transactions").insert({ wallet_id: wallet.id, tx_type: "bet", amount: bet, detail: `ካርቴላ #${myCartela}` });
+    await sb.from("bingo_rounds").update({ taken_cartelas: takenCartelas }).eq("id", roundId);
+    loadWallet(); renderCartelas(); renderBoard();
     toast(`✅ ካርቴላ #${myCartela} ተገዝቷል!`);
   };
 
@@ -470,9 +515,8 @@
     if (drawnBalls.length >= 75) return;
     const avail = Array.from({length: 75}, (_, i) => i + 1).filter(n => !drawnBalls.includes(n));
     const next = avail[Math.floor(Math.random() * avail.length)];
-    drawnBalls.push(next);
-    speakBall(ballLabel(next));
-    if (sb && roundId) await sb.from("bingo_rounds").update({ drawn_balls: drawnBalls, status: "playing" }).eq("id", roundId);
+    drawnBalls.push(next); speakBall(ballLabel(next));
+    await sb.from("bingo_rounds").update({ drawn_balls: drawnBalls, status: "playing" }).eq("id", roundId);
     renderCaller(); renderBoard(); checkWin();
   }
 
@@ -481,14 +525,11 @@
     if (autoTimer) { clearInterval(autoTimer); autoTimer = null; e.target.textContent = "Auto ኳስ"; }
     else { drawBall(); autoTimer = setInterval(drawBall, 3500); e.target.textContent = "⏸ አቁም"; }
   };
-
   document.getElementById("newRoundBtn").onclick = async () => {
     if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
     myCartela = null; drawnBalls = []; takenCartelas = {}; marked = new Set(["2-2"]);
-    if (sb) {
-      const ins = await sb.from("bingo_rounds").insert({ status: "waiting", drawn_balls: [], taken_cartelas: {} }).select().single();
-      if (ins.data) roundId = ins.data.id;
-    }
+    const ins = await sb.from("bingo_rounds").insert({ status: "waiting", drawn_balls: [], taken_cartelas: {} }).select().single();
+    if (ins.data) roundId = ins.data.id;
     renderCartelas(); renderBoard(); renderCaller();
     toast("🔄 አዲስ ዙር ተጀምሯል!");
   };
@@ -502,24 +543,32 @@
   });
   document.querySelectorAll("[data-bet]").forEach(c => c.onclick = () => document.getElementById("bingoBet").value = c.dataset.bet);
 
-  document.getElementById("depositForm").onsubmit = (e) => {
+  document.getElementById("depositForm").onsubmit = async (e) => {
     e.preventDefault();
     const amt = Number(document.getElementById("depositAmount").value);
-    if (amt <= 0) return;
-    addTx("deposit", amt, `ዴፖዚት (${document.getElementById("depositMethod").value})`);
-    e.target.reset(); toast(`✅ ${amt} ETB ገብቷል!`);
+    const ref = document.getElementById("depositTxRef").value.trim();
+    if (amt <= 0 || !ref) return toast("መጠን እና SMS ID ያስገቡ!");
+    await sb.from("deposit_requests").insert({ username, method: "Telebirr", amount: amt, tx_ref: ref, status: "pending" });
+    e.target.reset(); loadMyDeposits();
+    toast("⏳ ጥያቄዎ ተልኳል! Admin ሲያረጋግጥ ባለንስዎ ይጨምራል።");
   };
 
-  document.getElementById("withdrawForm").onsubmit = (e) => {
+  document.getElementById("withdrawForm").onsubmit = async (e) => {
     e.preventDefault();
     const amt = Number(document.getElementById("withdrawAmount").value);
-    if (amt <= 0 || amt > state.balance) return toast("በቂ ባለንስ የለዎትም!");
-    addTx("withdraw", amt, `ዊዝድሮ (${document.getElementById("withdrawMethod").value})`);
-    e.target.reset(); toast(`✅ ${amt} ETB ተቀንሷል!`);
+    const acc = document.getElementById("withdrawAccount").value.trim();
+    if (amt <= 0 || amt > Number(wallet.balance)) return toast("በቂ ባለንስ የለዎትም!");
+    await sb.from("wallets").update({
+      balance: Number(wallet.balance) - amt,
+      total_withdrawn: Number(wallet.total_withdrawn) + amt
+    }).eq("id", wallet.id);
+    await sb.from("transactions").insert({ wallet_id: wallet.id, tx_type: "withdraw", amount: amt, detail: `${document.getElementById("withdrawMethod").value} (${acc})` });
+    e.target.reset(); loadWallet();
+    toast(`✅ ${amt} ETB ዊዝድሮ ተጠይቋል!`);
   };
 
-  renderWallet(); renderCartelas(); renderBoard(); renderCaller(); syncRound();
-  if (sb) setInterval(syncRound, 2500);
+  loadWallet(); syncRound();
+  setInterval(() => { loadWallet(); syncRound(); }, 3000);
 </script>
 </body>
 </html>
