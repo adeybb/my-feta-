@@ -375,7 +375,7 @@
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
     document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
     document.getElementById("panel-admin").classList.add("active");
-    loadAdminRequests();
+    loadAdminRequests(); loadAnalytics();
   };
 
   function toast(msg) {
@@ -385,7 +385,14 @@
 
   function speakBall(label) {
     if (!soundOn || !("speechSynthesis" in window)) return;
-    const u = new SpeechSynthesisUtterance(label); u.rate = 1.05; speechSynthesis.speak(u);
+    speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(label.replace("-", " "));
+  u.lang = "en-US";
+  u.rate = 0.8;
+  u.pitch = 1.2;
+  const v = speechSynthesis.getVoices().find(x => /female|zira|samantha|google us/i.test(x.name));
+  if (v) u.voice = v;
+  speechSynthesis.speak(u);
   }
 
   function seededRand(seed) {
