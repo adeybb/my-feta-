@@ -119,6 +119,24 @@
     body.tv-mode .bingo-layout { grid-template-columns: 1fr; }
     body.tv-mode .caller-ball { width: 150px; height: 150px; font-size: 2.8rem; }
     body.tv-mode .tv-board { display: block; }
+    /* Live & Analytics Dashboard */
+.ana-wrap { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.ana-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ana-refresh { background: #2563eb; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+.ana-card { background: #111827; border: 1px solid #1f2937; border-radius: 14px; padding: 14px; text-align: center; }
+.ana-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ana-title { font-size: 11px; color: #9ca3af; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
+.ana-val { font-size: 20px; font-weight: 800; margin-top: 6px; }
+.ana-sub { font-size: 11px; color: #9ca3af; margin-top: 6px; }
+.b-gold { border-bottom: 3px solid #f59e0b; }
+.b-cyan { border-bottom: 3px solid #06b6d4; }
+.b-purple { border-bottom: 3px solid #8b5cf6; }
+.b-blue { border-bottom: 3px solid #3b82f6; }
+.b-orange { border-bottom: 3px solid #f97316; }
+.b-teal { border-bottom: 3px solid #14b8a6; }
+.b-green { border-bottom: 3px solid #22c55e; }
+.b-red { border-bottom: 3px solid #ef4444; }
+.ana-btn-list { margin-top: 8px; background: #2e1065; color: #c4b5fd; border: 1px solid #6d28d9; padding: 5px 10px; border-radius: 8px; font-size: 11px; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -269,7 +287,58 @@
     <div id="txList"></div>
   </section>
 
-  <section id="panel-admin" class="panel">
+  <section id="panel-admin" class="panel
+    <div class="ana-wrap">
+  <div class="ana-top">
+    <h3 style="margin:0;">📊 Live & Analytics</h3>
+    <button type="button" class="ana-refresh" onclick="loadAnalytics()">🔄 Refresh Data</button>
+  </div>
+
+  <div class="ana-card b-gold">
+    <div class="ana-title">💰 LIVE JACKPOT (የስክሪን ላይ)</div>
+    <div class="ana-val" style="color:#facc15;" id="anaJackpot">0.00 ETB</div>
+  </div>
+
+  <div class="ana-card b-cyan">
+    <div class="ana-title">💎 HIDDEN BANK (እውነተኛው ድብቅ ካዝና)</div>
+    <div class="ana-sub">ይህ ሲስተሙ ሰው ሲያሸንፍ እውነተኛ ብር የሚከፍልበት ካዝና ነው (ማንም አያየውም)</div>
+    <div class="ana-val" style="color:#22d3ee;" id="anaHidden">0.00 ETB</div>
+  </div>
+
+  <div class="ana-grid">
+    <div class="ana-card b-purple">
+      <div class="ana-title">👤 PLAYER</div>
+      <div class="ana-val" style="color:#a78bfa;" id="anaPlayers">0 / 100</div>
+      <button type="button" class="ana-btn-list" onclick="alert(window._anaPlayerNames || 'No active players')">👁️ View List</button>
+    </div>
+
+    <div class="ana-card b-blue">
+      <div class="ana-title">DAILY ADMIN PROFIT (TODAY)</div>
+      <div class="ana-val" style="color:#60a5fa;" id="anaProfit">0.00 ETB</div>
+      <div class="ana-sub" id="anaSplit">Admin (70%): 0 | Partner (30%): 0</div>
+    </div>
+
+    <div class="ana-card b-orange">
+      <div class="ana-title">GAME STATUS</div>
+      <div class="ana-val" style="color:#fb923c;" id="anaStatus">WAITING</div>
+    </div>
+
+    <div class="ana-card b-teal">
+      <div class="ana-title">TOTAL DB USERS</div>
+      <div class="ana-val" style="color:#2dd4bf;" id="anaUsers">0</div>
+    </div>
+
+    <div class="ana-card b-green">
+      <div class="ana-title">📥 DAILY DEPOSIT (TODAY)</div>
+      <div class="ana-val" style="color:#4ade80;" id="anaDep">0.00 ETB</div>
+    </div>
+
+    <div class="ana-card b-red">
+      <div class="ana-title">📤 DAILY WITHDRAW (TODAY)</div>
+      <div class="ana-val" style="color:#f87171;" id="anaWith">0.00 ETB</div>
+    </div>
+  </div>
+</div>
     <h2 style="margin-bottom:10px">🔐 Admin — የዴፖዚት ማረጋገጫ</h2>
     <p style="color:var(--muted);margin-bottom:14px;font-size:0.88rem">ተጫዋቹ ወደ 0945212390 መላኩን Telebirr SMS ላይ አይተህ <b>Approve</b> ተጫን።</p>
     <div id="adminRequestsList"></div>
@@ -585,6 +654,59 @@ const { data: dup } = await sb.from("deposit_requests").select("id").eq("tx_ref"
 
   loadWallet(); syncRound();
   setInterval(() => { loadWallet(); syncRound(); }, 3000);
+  async function loadAnalytics() {
+  try {
+    const today = new Date().toISOString().slice(0, 10);
+    const [{ count: userCount }, { data: txs }, { data: rounds }] = await Promise.all([
+      sb.from("wallets").select("*", { count: "exact", head: true }),
+      sb.from("transactions").select("tx_type, amount, created_at").gte("created_at", today + "T00:00:00"),
+      sb.from("bingo_rounds").select("*").order("id", { ascending: false }).limit(1)
+    ]);
+
+    let dep = 0, withd = 0, bet = 0, win = 0;
+    (txs || []).forEach(t => {
+      const a = Number(t.amount || 0);
+      if (t.tx_type === "deposit") dep += a;
+      else if (t.tx_type === "withdraw") withd += a;
+      else if (t.tx_type === "bet" || t.tx_type === "bingo_bet") bet += a;
+      else if (t.tx_type === "win" || t.tx_type === "bingo_win") win += a;
+    });
+
+    const profit = Math.max(0, bet - win);
+    const admin70 = (profit * 0.7).toFixed(2);
+    const partner30 = (profit * 0.3).toFixed(2);
+    const hidden = (dep - withd).toFixed(2);
+
+    const r = (rounds && rounds[0]) || {};
+    const status = (r.status || "WAITING").toUpperCase();
+    const taken = Array.isArray(r.taken_cartelas) ? r.taken_cartelas : Object.keys(r.cartelas || {});
+    window._anaPlayerNames = taken.length ? "Taken: " + taken.join(", ") : "No players yet";
+
+    document.getElementById("anaUsers").textContent = (userCount || 0).toLocaleString();
+    document.getElementById("anaDep").textContent = dep.toFixed(2) + " ETB";
+    document.getElementById("anaWith").textContent = withd.toFixed(2) + " ETB";
+    document.getElementById("anaProfit").textContent = profit.toFixed(2) + " ETB";
+    document.getElementById("anaSplit").textContent = `Admin (70%): ${admin70} | Partner (30%): ${partner30}`;
+    document.getElementById("anaHidden").textContent = hidden + " ETB";
+    document.getElementById("anaJackpot").textContent = Number(r.jackpot || r.pot || 0).toFixed(2) + " ETB";
+    document.getElementById("anaPlayers").textContent = `${taken.length} / 100`;
+    document.getElementById("anaStatus").textContent = status;
+  } catch (e) {
+    console.error("Analytics error:", e);
+  }
+}
+
+function openSupport() {
+  const url = "https://t.me/FETA_";Bingo";
+  if (window.Telegram && Telegram.WebApp && Telegram.WebApp.openTelegramLink) {
+    Telegram.WebApp.openTelegramLink(url);
+  } else {
+    window.open(url, "_blank");
+  }
+}
 </script>
+  <button type="button" onclick="openSupport()" style="position:fixed; bottom:18px; right:16px; z-index:999; background:#2563eb; color:#fff; border:none; padding:10px 14px; border-radius:999px; font-weight:700; box-shadow:0 4px 12px rgba(0,0,0,.4); cursor:pointer;">
+  💬 Support
+</button>
 </body>
 </html>
