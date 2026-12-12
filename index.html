@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>የጨዋታ ዋሌት — ባለንስ፣ ዴፖዚት እና ዊዝድሮ</title>
+  <title>ፈታ ቢንጎ (Feta Bingo) — ባለንስ፣ ዴፖዚት እና ዊዝድሮ</title>
   <style>
     :root {
       --bg: #0b1020;
@@ -40,7 +40,7 @@
     }
 
     .container {
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto;
     }
 
@@ -64,16 +64,19 @@
       width: 44px;
       height: 44px;
       border-radius: 12px;
-      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      background: linear-gradient(135deg, #6366f1, #ec4899);
       display: grid;
       place-items: center;
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: #fff;
       box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
       flex-shrink: 0;
     }
 
     .brand h1 {
-      font-size: 1.2rem;
-      font-weight: 700;
+      font-size: 1.25rem;
+      font-weight: 800;
       letter-spacing: -0.01em;
     }
 
@@ -171,44 +174,24 @@
       transition: transform 0.12s, background 0.2s, opacity 0.2s;
     }
 
-    .btn:active {
-      transform: scale(0.98);
-    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    .btn-green {
-      background: var(--green);
-      color: #052e16;
-    }
-    .btn-green:hover {
-      background: #059669;
-      color: #ffffff;
-    }
+    .btn-green { background: var(--green); color: #052e16; }
+    .btn-green:hover:not(:disabled) { background: #059669; color: #ffffff; }
 
-    .btn-amber {
-      background: var(--amber);
-      color: #451a03;
-    }
-    .btn-amber:hover {
-      background: #d97706;
-      color: #ffffff;
-    }
+    .btn-amber { background: var(--amber); color: #451a03; }
+    .btn-amber:hover:not(:disabled) { background: #d97706; color: #ffffff; }
 
-    .btn-primary {
-      background: var(--primary);
-      color: #ffffff;
-    }
-    .btn-primary:hover {
-      background: var(--primary-hover);
-    }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
 
     .btn-ghost {
       background: rgba(255, 255, 255, 0.06);
       color: var(--text);
       border: 1px solid var(--card-border);
     }
-    .btn-ghost:hover {
-      background: rgba(255, 255, 255, 0.12);
-    }
+    .btn-ghost:hover:not(:disabled) { background: rgba(255, 255, 255, 0.12); }
 
     .stats-grid {
       display: grid;
@@ -251,9 +234,7 @@
     }
 
     @media (max-width: 560px) {
-      .tabs {
-        grid-template-columns: repeat(2, 1fr);
-      }
+      .tabs { grid-template-columns: repeat(2, 1fr); }
     }
 
     .tab-btn {
@@ -306,6 +287,167 @@
       margin-bottom: 20px;
     }
 
+    /* Feta Bingo Layout */
+    .bingo-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 760px) {
+      .bingo-layout { grid-template-columns: 1fr; }
+    }
+
+    .bingo-board-wrap {
+      background: var(--bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .bingo-letters {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .bingo-letter {
+      text-align: center;
+      font-weight: 800;
+      font-size: 1.15rem;
+      padding: 8px 0;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(236, 72, 153, 0.2));
+      color: #e0e7ff;
+      letter-spacing: 0.05em;
+    }
+
+    .bingo-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .bingo-cell {
+      aspect-ratio: 1;
+      border-radius: 12px;
+      background: #161f3d;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text);
+      font-size: 1.1rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.16s ease;
+    }
+
+    .bingo-cell:hover:not(.free):not(.marked) {
+      border-color: var(--primary);
+      background: #1e2952;
+    }
+
+    .bingo-cell.drawn-hint {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+    }
+
+    .bingo-cell.marked {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      border-color: #a5b4fc;
+      color: #ffffff;
+      transform: scale(0.96);
+    }
+
+    .bingo-cell.free {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: #6ee7b7;
+      color: #ffffff;
+      font-size: 0.85rem;
+      cursor: default;
+    }
+
+    .bingo-cell.win-cell {
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      border-color: #fde68a;
+      animation: pulseWin 0.8s infinite alternate;
+    }
+
+    @keyframes pulseWin {
+      from { transform: scale(0.96); }
+      to { transform: scale(1.03); }
+    }
+
+    .bingo-controls {
+      display: grid;
+      gap: 14px;
+    }
+
+    .caller-box {
+      background: var(--bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .caller-ball {
+      width: 82px;
+      height: 82px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #818cf8, #4338ca);
+      border: 3px solid rgba(255, 255, 255, 0.25);
+      display: grid;
+      place-items: center;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #ffffff;
+      box-shadow: 0 10px 24px rgba(79, 70, 229, 0.45);
+    }
+
+    .caller-status {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--muted);
+      min-height: 22px;
+    }
+
+    .drawn-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+      justify-content: center;
+      max-height: 82px;
+      overflow-y: auto;
+    }
+
+    .mini-ball {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--card-border);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg);
+      border: 1px solid var(--card-border);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
     /* Forms */
     .form-grid {
       display: grid;
@@ -333,9 +475,7 @@
       transition: border-color 0.2s;
     }
 
-    .input:focus, .select:focus {
-      border-color: var(--primary);
-    }
+    .input:focus, .select:focus { border-color: var(--primary); }
 
     .preset-row {
       display: flex;
@@ -355,8 +495,8 @@
       cursor: pointer;
     }
 
-    .preset-chip:hover {
-      background: rgba(99, 102, 241, 0.25);
+    .preset-chip:hover, .preset-chip.active {
+      background: rgba(99, 102, 241, 0.28);
       border-color: var(--primary);
     }
 
@@ -369,89 +509,7 @@
       font-size: 0.86rem;
       display: none;
     }
-
-    .error-msg.visible {
-      display: block;
-    }
-
-    /* Mini-Game */
-    .game-box {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 24px;
-      align-items: center;
-    }
-
-    @media (max-width: 680px) {
-      .game-box {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .dice-stage {
-      background: var(--bg);
-      border: 1px solid var(--card-border);
-      border-radius: 18px;
-      padding: 28px 20px;
-      text-align: center;
-    }
-
-    .dice-display {
-      width: 96px;
-      height: 96px;
-      margin: 0 auto 14px;
-      border-radius: 22px;
-      background: linear-gradient(145deg, #252f59, #182040);
-      border: 2px solid rgba(99, 102, 241, 0.45);
-      display: grid;
-      place-items: center;
-      font-size: 2.8rem;
-      font-weight: 800;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
-      transition: transform 0.25s ease;
-    }
-
-    .dice-display.rolling {
-      animation: shake 0.4s infinite linear;
-    }
-
-    @keyframes shake {
-      0% { transform: rotate(0deg) scale(1); }
-      25% { transform: rotate(-10deg) scale(1.06); }
-      50% { transform: rotate(0deg) scale(1); }
-      75% { transform: rotate(10deg) scale(1.06); }
-      100% { transform: rotate(0deg) scale(1); }
-    }
-
-    .game-result {
-      font-size: 0.95rem;
-      font-weight: 600;
-      min-height: 24px;
-      color: var(--muted);
-    }
-
-    .choice-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .choice-btn {
-      padding: 12px;
-      border-radius: 12px;
-      background: var(--bg);
-      border: 1px solid var(--card-border);
-      color: var(--text);
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .choice-btn.selected {
-      background: rgba(99, 102, 241, 0.22);
-      border-color: var(--primary);
-      color: #ffffff;
-    }
+    .error-msg.visible { display: block; }
 
     /* History Table */
     .history-header {
@@ -486,10 +544,7 @@
       border-color: var(--primary);
     }
 
-    .tx-list {
-      display: grid;
-      gap: 10px;
-    }
+    .tx-list { display: grid; gap: 10px; }
 
     .tx-item {
       display: flex;
@@ -524,21 +579,9 @@
     .tx-badge.win { background: rgba(99, 102, 241, 0.18); color: #a5b4fc; }
     .tx-badge.bet { background: var(--red-soft); color: var(--red); }
 
-    .tx-title {
-      font-size: 0.94rem;
-      font-weight: 600;
-    }
-
-    .tx-meta {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    .tx-amount {
-      font-size: 0.98rem;
-      font-weight: 700;
-      white-space: nowrap;
-    }
+    .tx-title { font-size: 0.94rem; font-weight: 600; }
+    .tx-meta { font-size: 0.78rem; color: var(--muted); }
+    .tx-amount { font-size: 0.98rem; font-weight: 700; white-space: nowrap; }
 
     .empty-state {
       text-align: center;
@@ -566,11 +609,7 @@
       transition: all 0.25s ease;
       z-index: 100;
     }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    .toast.show { opacity: 1; transform: translateY(0); }
   </style>
 </head>
 <body>
@@ -578,15 +617,10 @@
     <!-- Topbar -->
     <header class="topbar">
       <div class="brand">
-        <div class="brand-icon" aria-hidden="true">
-          <svg width="24" height="24" fill="none" stroke="#fff" stroke-width="2.2" viewBox="0 0 24 24">
-            <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
-            <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
-          </svg>
-        </div>
+        <div class="brand-icon" aria-hidden="true">FB</div>
         <div>
-          <h1 data-i18n="appTitle">የጨዋታ ዋሌት (Game Wallet)</h1>
-          <p data-i18n="appSub">ባለንስ፣ ዴፖዚት፣ ዊዝድሮ እና ፈጣን ጨዋታ</p>
+          <h1 data-i18n="appTitle">ፈታ ቢንጎ (Feta Bingo)</h1>
+          <p data-i18n="appSub">ባለንስ፣ ዴፖዚት፣ ዊዝድሮ እና ፈታ ቢንጎ ጨዋታ</p>
         </div>
       </div>
 
@@ -602,9 +636,9 @@
         <div class="balance-label" data-i18n="currentBalance">ያለዎት ባለንስ (Current Balance)</div>
         <div class="balance-amount"><span id="balanceValue">1,000.00</span><span>ETB</span></div>
         <div class="quick-actions">
+          <button class="btn btn-primary" type="button" data-goto="bingo">🎱 <span data-i18n="playBtn">ቢንጎ ተጫወት</span></button>
           <button class="btn btn-green" type="button" data-goto="deposit">＋ <span data-i18n="depositBtn">ዴፖዚት</span></button>
           <button class="btn btn-amber" type="button" data-goto="withdraw">− <span data-i18n="withdrawBtn">ዊዝድሮ</span></button>
-          <button class="btn btn-ghost" type="button" data-goto="game">🎲 <span data-i18n="playBtn">ጨዋታ</span></button>
         </div>
       </div>
 
@@ -622,14 +656,67 @@
 
     <!-- Tabs -->
     <nav class="tabs" role="tablist">
-      <button class="tab-btn active" type="button" data-tab="deposit" data-i18n="tabDeposit">ዴፖዚት (Deposit)</button>
+      <button class="tab-btn active" type="button" data-tab="bingo" data-i18n="tabBingo">ፈታ ቢንጎ (Bingo)</button>
+      <button class="tab-btn" type="button" data-tab="deposit" data-i18n="tabDeposit">ዴፖዚት (Deposit)</button>
       <button class="tab-btn" type="button" data-tab="withdraw" data-i18n="tabWithdraw">ዊዝድሮ (Withdraw)</button>
-      <button class="tab-btn" type="button" data-tab="game" data-i18n="tabGame">ጨዋታ (Game)</button>
       <button class="tab-btn" type="button" data-tab="history" data-i18n="tabHistory">ታሪክ (History)</button>
     </nav>
 
+    <!-- Feta Bingo Panel -->
+    <section id="panel-bingo" class="panel active">
+      <h2 class="panel-title" data-i18n="bingoTitle">ፈታ ቢንጎ ጨዋታ (Feta Bingo)</h2>
+      <p class="panel-sub" data-i18n="bingoSub">ካርድ ይግዙ፣ ቁጥሮች ሲጠሩ ይምረጡ (Auto-Daub መጠቀም ይችላሉ) — 5 በመስመር ሲሞሉ 5x ያሸንፋሉ!</p>
+
+      <div class="bingo-layout">
+        <!-- 5x5 Card -->
+        <div class="bingo-board-wrap">
+          <div class="bingo-letters">
+            <div class="bingo-letter">B</div>
+            <div class="bingo-letter">I</div>
+            <div class="bingo-letter">N</div>
+            <div class="bingo-letter">G</div>
+            <div class="bingo-letter">O</div>
+          </div>
+          <div id="bingoGrid" class="bingo-grid"></div>
+        </div>
+
+        <!-- Controls & Caller -->
+        <div class="bingo-controls">
+          <div class="caller-box">
+            <div id="callerBall" class="caller-ball">--</div>
+            <div id="callerStatus" class="caller-status" data-i18n="buyToStart">ለመጀመር ካርድ ይግዙ</div>
+            <div id="drawnStrip" class="drawn-strip"></div>
+          </div>
+
+          <div class="field">
+            <label for="bingoBet" data-i18n="cardPriceLabel">የካርድ ዋጋ (ETB)</label>
+            <input id="bingoBet" class="input" type="number" min="5" value="20" />
+            <div class="preset-row">
+              <button type="button" class="preset-chip" data-bingo-bet="10">10 ETB</button>
+              <button type="button" class="preset-chip" data-bingo-bet="20">20 ETB</button>
+              <button type="button" class="preset-chip" data-bingo-bet="50">50 ETB</button>
+              <button type="button" class="preset-chip" data-bingo-bet="100">100 ETB</button>
+            </div>
+          </div>
+
+          <label class="toggle-row">
+            <span data-i18n="autoDaubLabel">ራስ-ሰር ምልክት (Auto-Daub)</span>
+            <input id="autoDaubToggle" type="checkbox" checked />
+          </label>
+
+          <div id="bingoError" class="error-msg"></div>
+
+          <div class="quick-actions">
+            <button id="startBingoBtn" type="button" class="btn btn-green" style="flex:1" data-i18n="buyCardBtn">ካርድ ግዛ / ጀምር</button>
+            <button id="drawBallBtn" type="button" class="btn btn-primary" style="flex:1" disabled data-i18n="drawBallBtn">ኳስ አውጣ</button>
+          </div>
+          <button id="autoDrawBtn" type="button" class="btn btn-ghost" disabled data-i18n="autoDrawBtn">ራስ-ሰር ኳስ ማውጫ (Auto)</button>
+        </div>
+      </div>
+    </section>
+
     <!-- Deposit Panel -->
-    <section id="panel-deposit" class="panel active">
+    <section id="panel-deposit" class="panel">
       <h2 class="panel-title" data-i18n="depositTitle">ገንዘብ ማስገባት (Deposit)</h2>
       <p class="panel-sub" data-i18n="depositSub">ወደ ጨዋታ ባለንስዎ ገንዘብ ለመጨመር መጠን እና የክፍያ ዘዴ ይምረጡ።</p>
 
@@ -639,8 +726,7 @@
           <select id="depositMethod" class="select">
             <option value="Telebirr">Telebirr (ቴሌብር)</option>
             <option value="CBE Birr">CBE Birr (ሲቢኢ ብር)</option>
-            <option value="Chapa">Chapa / Bank Card</option>
-            <option value="Amole">Amole / Dashen</option>
+            <option value="Mpsa Brr">Mpsa Birr (Mpsa Birr)</option>
           </select>
         </div>
 
@@ -696,54 +782,18 @@
       </form>
     </section>
 
-    <!-- Mini-Game Panel -->
-    <section id="panel-game" class="panel">
-      <h2 class="panel-title" data-i18n="gameTitle">የዳይስ ጨዋታ (Lucky Dice)</h2>
-      <p class="panel-sub" data-i18n="gameSub">ውርርድ ያስገቡ፣ ዝቅተኛ (1-3) ወይም ከፍተኛ (4-6) ይምረጡና 2x ያሸንፉ!</p>
-
-      <div class="game-box">
-        <div class="dice-stage">
-          <div id="diceDisplay" class="dice-display">🎲</div>
-          <div id="gameResult" class="game-result" data-i18n="readyToPlay">ለመጫወት ዝግጁ ነዎት</div>
-        </div>
-
-        <div class="form-grid">
-          <div class="field">
-            <label for="betAmount" data-i18n="betLabel">የውርርድ መጠን (ETB)</label>
-            <input id="betAmount" class="input" type="number" min="1" value="50" />
-            <div class="preset-row">
-              <button type="button" class="preset-chip" data-bet-mult="0.5">1/2x</button>
-              <button type="button" class="preset-chip" data-bet-mult="2">2x</button>
-              <button type="button" class="preset-chip" id="betMaxBtn">Max</button>
-            </div>
-          </div>
-
-          <div class="field">
-            <label data-i18n="pickSide">ምርጫዎ</label>
-            <div class="choice-row">
-              <button type="button" class="choice-btn selected" data-choice="low" data-i18n="lowChoice">ዝቅተኛ (1 - 3)</button>
-              <button type="button" class="choice-btn" data-choice="high" data-i18n="highChoice">ከፍተኛ (4 - 6)</button>
-            </div>
-          </div>
-
-          <div id="gameError" class="error-msg"></div>
-          <button id="rollBtn" type="button" class="btn btn-primary" data-i18n="rollBtn">ዳይሱን አሽከርክር (Roll)</button>
-        </div>
-      </div>
-    </section>
-
     <!-- History Panel -->
     <section id="panel-history" class="panel">
       <div class="history-header">
         <div>
           <h2 class="panel-title" data-i18n="historyTitle">የግብይት ታሪክ (History)</h2>
-          <p class="panel-sub" style="margin-bottom:0" data-i18n="historySub">የዴፖዚት፣ የዊዝድሮ እና የጨዋታ እንቅስቃሴዎች</p>
+          <p class="panel-sub" style="margin-bottom:0" data-i18n="historySub">የዴፖዚት፣ የዊዝድሮ እና የቢንጎ እንቅስቃሴዎች</p>
         </div>
         <div class="filter-row">
           <button type="button" class="filter-btn active" data-filter="all" data-i18n="filterAll">ሁሉም</button>
           <button type="button" class="filter-btn" data-filter="deposit" data-i18n="filterDeposit">ዴፖዚት</button>
           <button type="button" class="filter-btn" data-filter="withdraw" data-i18n="filterWithdraw">ዊዝድሮ</button>
-          <button type="button" class="filter-btn" data-filter="game" data-i18n="filterGame">ጨዋታ</button>
+          <button type="button" class="filter-btn" data-filter="game" data-i18n="filterGame">ቢንጎ</button>
         </div>
       </div>
 
@@ -757,20 +807,29 @@
     // --- Translations (Amharic / English) ---
     const I18N = {
       am: {
-        appTitle: "የጨዋታ ዋሌት (Game Wallet)",
-        appSub: "ባለንስ፣ ዴፖዚት፣ ዊዝድሮ እና ፈጣን ጨዋታ",
+        appTitle: "ፈታ ቢንጎ (Feta Bingo)",
+        appSub: "ባለንስ፣ ዴፖዚት፣ ዊዝድሮ እና ፈታ ቢንጎ ጨዋታ",
         soundOn: "ድምፅ በርቷል",
         soundOff: "ድምፅ ጠፍቷል",
         currentBalance: "ያለዎት ባለንስ (Current Balance)",
+        playBtn: "ቢንጎ ተጫወት",
         depositBtn: "ዴፖዚት",
         withdrawBtn: "ዊዝድሮ",
-        playBtn: "ጨዋታ",
         totalDeposited: "ጠቅላላ ዴፖዚት",
         totalWithdrawn: "ጠቅላላ ዊዝድሮ",
+        tabBingo: "ፈታ ቢንጎ (Bingo)",
         tabDeposit: "ዴፖዚት (Deposit)",
         tabWithdraw: "ዊዝድሮ (Withdraw)",
-        tabGame: "ጨዋታ (Game)",
         tabHistory: "ታሪክ (History)",
+        bingoTitle: "ፈታ ቢንጎ ጨዋታ (Feta Bingo)",
+        bingoSub: "ካርድ ይግዙ፣ ቁጥሮች ሲጠሩ ይምረጡ (Auto-Daub መጠቀም ይችላሉ) — 5 በመስመር ሲሞሉ 5x ያሸንፋሉ!",
+        buyToStart: "ለመጀመር ካርድ ይግዙ",
+        cardPriceLabel: "የካርድ ዋጋ (ETB)",
+        autoDaubLabel: "ራስ-ሰር ምልክት (Auto-Daub)",
+        buyCardBtn: "ካርድ ግዛ / ጀምር",
+        drawBallBtn: "ኳስ አውጣ",
+        autoDrawBtn: "ራስ-ሰር ኳስ ማውጫ (Auto)",
+        stopAutoBtn: "ራስ-ሰር አቁም",
         depositTitle: "ገንዘብ ማስገባት (Deposit)",
         depositSub: "ወደ ጨዋታ ባለንስዎ ገንዘብ ለመጨመር መጠን እና የክፍያ ዘዴ ይምረጡ።",
         paymentMethod: "የክፍያ ዘዴ",
@@ -781,48 +840,50 @@
         receiveMethod: "መቀበያ ዘዴ",
         accountLabel: "ስልክ ቁጥር / አካውንት",
         confirmWithdraw: "ዊዝድሮ ጠይቅ",
-        gameTitle: "የዳይስ ጨዋታ (Lucky Dice)",
-        gameSub: "ውርርድ ያስገቡ፣ ዝቅተኛ (1-3) ወይም ከፍተኛ (4-6) ይምረጡና 2x ያሸንፉ!",
-        readyToPlay: "ለመጫወት ዝግጁ ነዎት",
-        betLabel: "የውርርድ መጠን (ETB)",
-        pickSide: "ምርጫዎ",
-        lowChoice: "ዝቅተኛ (1 - 3)",
-        highChoice: "ከፍተኛ (4 - 6)",
-        rollBtn: "ዳይሱን አሽከርክር (Roll)",
         historyTitle: "የግብይት ታሪክ (History)",
-        historySub: "የዴፖዚት፣ የዊዝድሮ እና የጨዋታ እንቅስቃሴዎች",
+        historySub: "የዴፖዚት፣ የዊዝድሮ እና የቢንጎ እንቅስቃሴዎች",
         filterAll: "ሁሉም",
         filterDeposit: "ዴፖዚት",
         filterWithdraw: "ዊዝድሮ",
-        filterGame: "ጨዋታ",
+        filterGame: "ቢንጎ",
         emptyTx: "እስካሁን ምንም ግብይት የለም።",
         errAmount: "እባክዎ ትክክለኛ ከ 0 በላይ መጠን ያስገቡ።",
         errAccount: "እባክዎ መቀበያ ስልክ ቁጥር ወይም አካውንት ያስገቡ።",
         errInsufficient: "በቂ ባለንስ የለዎትም።",
         toastDeposit: "ዴፖዚት በተሳካ ሁኔታ ተፈጽሟል!",
         toastWithdraw: "ዊዝድሮ በተሳካ ሁኔታ ተፈጽሟል!",
-        winMsg: "አሸነፉ! +{amount} ETB",
-        loseMsg: "ተሸነፉ (-{amount} ETB)። እንደገና ይሞክሩ!",
+        bingoWin: "BINGO! አሸነፉ! +{amount} ETB",
+        bingoEnd: "ሁሉም ኳሶች ወጥተዋል። አዲስ ካርድ ይግዙ!",
+        ballDrawn: "የወጣው ኳስ: {ball} ({left} ቀርቷል)",
         txDeposit: "ዴፖዚት",
         txWithdraw: "ዊዝድሮ",
-        txWin: "የጨዋታ ሽልማት",
-        txBet: "የጨዋታ ውርርድ"
+        txWin: "የቢንጎ ሽልማት",
+        txBet: "የቢንጎ ካርድ"
       },
       en: {
-        appTitle: "Game Wallet",
-        appSub: "Balance, Deposit, Withdraw & Quick Dice Game",
+        appTitle: "Feta Bingo",
+        appSub: "Balance, Deposit, Withdraw & Feta Bingo Game",
         soundOn: "Sound On",
         soundOff: "Sound Off",
         currentBalance: "Current Balance",
+        playBtn: "Play Bingo",
         depositBtn: "Deposit",
         withdrawBtn: "Withdraw",
-        playBtn: "Play",
         totalDeposited: "Total Deposited",
         totalWithdrawn: "Total Withdrawn",
+        tabBingo: "Feta Bingo",
         tabDeposit: "Deposit",
         tabWithdraw: "Withdraw",
-        tabGame: "Game",
         tabHistory: "History",
+        bingoTitle: "Feta Bingo Game",
+        bingoSub: "Buy a card, draw balls (or use Auto-Daub), and complete any 5-in-a-row line to win 5x!",
+        buyToStart: "Buy a card to start",
+        cardPriceLabel: "Card Price (ETB)",
+        autoDaubLabel: "Auto-Daub Matching Numbers",
+        buyCardBtn: "Buy Card / Start",
+        drawBallBtn: "Draw Ball",
+        autoDrawBtn: "Auto Draw",
+        stopAutoBtn: "Stop Auto",
         depositTitle: "Deposit Funds",
         depositSub: "Choose a payment method and amount to add to your game balance.",
         paymentMethod: "Payment Method",
@@ -833,37 +894,32 @@
         receiveMethod: "Receive Method",
         accountLabel: "Phone / Account Number",
         confirmWithdraw: "Request Withdraw",
-        gameTitle: "Lucky Dice Game",
-        gameSub: "Place a bet, pick Low (1-3) or High (4-6), and win 2x!",
-        readyToPlay: "Ready to play",
-        betLabel: "Bet Amount (ETB)",
-        pickSide: "Your Pick",
-        lowChoice: "Low (1 - 3)",
-        highChoice: "High (4 - 6)",
-        rollBtn: "Roll Dice",
         historyTitle: "Transaction History",
-        historySub: "Deposits, withdrawals, and game activity",
+        historySub: "Deposits, withdrawals, and bingo activity",
         filterAll: "All",
         filterDeposit: "Deposit",
         filterWithdraw: "Withdraw",
-        filterGame: "Game",
+        filterGame: "Bingo",
         emptyTx: "No transactions yet.",
         errAmount: "Please enter a valid amount greater than 0.",
         errAccount: "Please enter a receiving phone or account number.",
         errInsufficient: "Insufficient balance.",
         toastDeposit: "Deposit completed successfully!",
         toastWithdraw: "Withdrawal completed successfully!",
-        winMsg: "You won! +{amount} ETB",
-        loseMsg: "You lost (-{amount} ETB). Try again!",
+        bingoWin: "BINGO! You won +{amount} ETB!",
+        bingoEnd: "Round ended (35 balls drawn). Buy a new card!",
+        ballDrawn: "Drawn: {ball} ({left} left)",
         txDeposit: "Deposit",
         txWithdraw: "Withdraw",
-        txWin: "Game Win",
-        txBet: "Game Bet"
+        txWin: "Bingo Win",
+        txBet: "Bingo Card"
       }
     };
 
     // --- State Management ---
-    const STORAGE_KEY = "game_wallet_state_v1";
+    const STORAGE_KEY = "feta_bingo_wallet_v1";
+    const MAX_BALLS_PER_ROUND = 35;
+
     let state = {
       balance: 1000,
       totalDeposited: 0,
@@ -871,9 +927,17 @@
       transactions: [],
       lang: "am",
       sound: true,
-      pick: "low",
-      filter: "all",
-      rolling: false
+      filter: "all"
+    };
+
+    let bingo = {
+      active: false,
+      bet: 20,
+      card: [],        // 25 items: { num, marked, free }
+      pool: [],        // remaining balls 1..75
+      drawn: [],       // drawn ball numbers
+      winLine: [],     // winning cell indices
+      autoTimer: null
     };
 
     function loadState() {
@@ -882,12 +946,10 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (typeof parsed.balance === "number") {
-            state = { ...state, ...parsed, rolling: false };
+            state = { ...state, ...parsed };
           }
         }
-      } catch (e) {
-        // Fallback to default in-memory state
-      }
+      } catch (e) {}
     }
 
     function saveState() {
@@ -900,19 +962,15 @@
           lang: state.lang,
           sound: state.sound
         }));
-      } catch (e) {
-        // Ignore storage errors
-      }
+      } catch (e) {}
     }
 
-    // --- Sound Effects (Web Audio API) ---
+    // --- Sound Effects ---
     let audioCtx = null;
     function playTone(freq, duration = 0.12, type = "sine") {
       if (!state.sound) return;
       try {
-        if (!audioCtx) {
-          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        }
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === "suspended") audioCtx.resume();
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
@@ -924,9 +982,7 @@
         gain.connect(audioCtx.destination);
         osc.start();
         osc.stop(audioCtx.currentTime + duration);
-      } catch (e) {
-        // Ignore audio errors
-      }
+      } catch (e) {}
     }
 
     // --- Helpers ---
@@ -980,13 +1036,204 @@
       });
     }
 
+    // --- Bingo Logic ---
+    function formatBall(num) {
+      const letters = ["B", "I", "N", "G", "O"];
+      const idx = Math.min(4, Math.floor((num - 1) / 15));
+      return `${letters[idx]}-${num}`;
+    }
+
+    function generateCard() {
+      const cols = [];
+      for (let c = 0; c < 5; c++) {
+        const min = c * 15 + 1;
+        const nums = Array.from({ length: 15 }, (_, i) => min + i);
+        for (let i = nums.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [nums[i], nums[j]] = [nums[j], nums[i]];
+        }
+        cols.push(nums.slice(0, 5));
+      }
+
+      const cells = [];
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 5; c++) {
+          const isFree = r === 2 && c === 2;
+          cells.push({
+            num: isFree ? "FREE" : cols[c][r],
+            marked: isFree,
+            free: isFree
+          });
+        }
+      }
+      return cells;
+    }
+
+    function checkWin() {
+      const lines = [
+        // Rows
+        [0,1,2,3,4], [5,6,7,8,9], [10,11,12,13,14], [15,16,17,18,19], [20,21,22,23,24],
+        // Cols
+        [0,5,10,15,20], [1,6,11,16,21], [2,7,12,17,22], [3,8,13,18,23], [4,9,14,19,24],
+        // Diagonals
+        [0,6,12,18,24], [4,8,12,16,20]
+      ];
+      for (const line of lines) {
+        if (line.every((idx) => bingo.card[idx].marked)) {
+          return line;
+        }
+      }
+      return null;
+    }
+
+    function stopAutoDraw() {
+      if (bingo.autoTimer) {
+        clearInterval(bingo.autoTimer);
+        bingo.autoTimer = null;
+      }
+      document.getElementById("autoDrawBtn").textContent = t("autoDrawBtn");
+    }
+
+    function startBingoRound() {
+      showError("bingoError", "");
+      const bet = parseFloat(document.getElementById("bingoBet").value);
+      if (!Number.isFinite(bet) || bet <= 0) {
+        showError("bingoError", t("errAmount"));
+        return;
+      }
+      if (bet > state.balance) {
+        showError("bingoError", t("errInsufficient"));
+        playTone(220, 0.16, "sawtooth");
+        return;
+      }
+
+      stopAutoDraw();
+      state.balance -= bet;
+      addTransaction("bet", bet, "Feta Bingo Card");
+
+      bingo.active = true;
+      bingo.bet = bet;
+      bingo.card = generateCard();
+      bingo.drawn = [];
+      bingo.winLine = [];
+      bingo.pool = Array.from({ length: 75 }, (_, i) => i + 1);
+      for (let i = bingo.pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [bingo.pool[i], bingo.pool[j]] = [bingo.pool[j], bingo.pool[i]];
+      }
+
+      document.getElementById("callerBall").textContent = "--";
+      document.getElementById("callerStatus").textContent = t("ballDrawn")
+        .replace("{ball}", "--")
+        .replace("{left}", MAX_BALLS_PER_ROUND);
+      document.getElementById("callerStatus").className = "caller-status";
+      document.getElementById("drawBallBtn").disabled = false;
+      document.getElementById("autoDrawBtn").disabled = false;
+
+      playTone(520, 0.12);
+      render();
+    }
+
+    function drawBall() {
+      if (!bingo.active) return;
+      if (bingo.drawn.length >= MAX_BALLS_PER_ROUND || bingo.pool.length === 0) {
+        endRoundNoWin();
+        return;
+      }
+
+      const ball = bingo.pool.pop();
+      bingo.drawn.unshift(ball);
+      const label = formatBall(ball);
+      const left = MAX_BALLS_PER_ROUND - bingo.drawn.length;
+
+      document.getElementById("callerBall").textContent = label;
+      document.getElementById("callerStatus").textContent = t("ballDrawn")
+        .replace("{ball}", label)
+        .replace("{left}", left);
+
+      const autoDaub = document.getElementById("autoDaubToggle").checked;
+      let matched = false;
+      bingo.card.forEach((cell) => {
+        if (cell.num === ball) {
+          matched = true;
+          if (autoDaub) cell.marked = true;
+        }
+      });
+
+      playTone(matched ? 700 : 420, 0.1);
+      renderBingoBoard();
+
+      const winning = checkWin();
+      if (winning) {
+        handleBingoWin(winning);
+      } else if (left === 0) {
+        endRoundNoWin();
+      }
+    }
+
+    function handleBingoWin(winningLine) {
+      stopAutoDraw();
+      bingo.active = false;
+      bingo.winLine = winningLine;
+      const payout = bingo.bet * 5;
+      state.balance += payout;
+      addTransaction("win", payout, `Feta Bingo (${bingo.drawn.length} balls)`);
+
+      const statusEl = document.getElementById("callerStatus");
+      statusEl.textContent = t("bingoWin").replace("{amount}", fmt(payout));
+      statusEl.className = "caller-status text-green";
+
+      document.getElementById("drawBallBtn").disabled = true;
+      document.getElementById("autoDrawBtn").disabled = true;
+
+      playTone(880, 0.25);
+      showToast(t("bingoWin").replace("{amount}", fmt(payout)));
+      render();
+    }
+
+    function endRoundNoWin() {
+      stopAutoDraw();
+      bingo.active = false;
+      const statusEl = document.getElementById("callerStatus");
+      statusEl.textContent = t("bingoEnd");
+      statusEl.className = "caller-status text-red";
+      document.getElementById("drawBallBtn").disabled = true;
+      document.getElementById("autoDrawBtn").disabled = true;
+      playTone(220, 0.2, "triangle");
+    }
+
+    function renderBingoBoard() {
+      const grid = document.getElementById("bingoGrid");
+      if (bingo.card.length === 0) {
+        bingo.card = generateCard();
+      }
+
+      grid.innerHTML = bingo.card.map((cell, idx) => {
+        const isWinCell = bingo.winLine.includes(idx);
+        const isDrawnHint = !cell.free && !cell.marked && bingo.drawn.includes(cell.num);
+        const classes = [
+          "bingo-cell",
+          cell.free ? "free" : "",
+          cell.marked && !cell.free ? "marked" : "",
+          isDrawnHint ? "drawn-hint" : "",
+          isWinCell ? "win-cell" : ""
+        ].filter(Boolean).join(" ");
+
+        return `<button type="button" class="${classes}" data-cell-idx="${idx}">${cell.free ? "★ FREE" : cell.num}</button>`;
+      }).join("");
+
+      const strip = document.getElementById("drawnStrip");
+      strip.innerHTML = bingo.drawn.slice(0, 18).map((n) =>
+        `<span class="mini-ball">${formatBall(n)}</span>`
+      ).join("");
+    }
+
     // --- Render ---
     function render() {
       document.getElementById("balanceValue").textContent = fmt(state.balance);
       document.getElementById("totalDepositValue").textContent = `${fmt(state.totalDeposited)} ETB`;
       document.getElementById("totalWithdrawValue").textContent = `${fmt(state.totalWithdrawn)} ETB`;
 
-      // Apply translations
       document.querySelectorAll("[data-i18n]").forEach((el) => {
         const key = el.dataset.i18n;
         if (I18N[state.lang][key]) {
@@ -998,6 +1245,7 @@
       soundBtn.innerHTML = `${state.sound ? "🔊" : "🔇"} <span>${state.sound ? t("soundOn") : t("soundOff")}</span>`;
       document.getElementById("langToggle").textContent = state.lang === "am" ? "🌐 English" : "🌐 አማርኛ";
 
+      renderBingoBoard();
       renderHistory();
       saveState();
     }
@@ -1019,7 +1267,7 @@
         const isPositive = tx.type === "deposit" || tx.type === "win";
         const sign = isPositive ? "+" : "-";
         const colorClass = isPositive ? "text-green" : "text-red";
-        const icon = tx.type === "deposit" ? "↓" : tx.type === "withdraw" ? "↑" : tx.type === "win" ? "★" : "🎲";
+        const icon = tx.type === "deposit" ? "↓" : tx.type === "withdraw" ? "↑" : tx.type === "win" ? "★" : "🎱";
         const labelKey = tx.type === "deposit" ? "txDeposit" : tx.type === "withdraw" ? "txWithdraw" : tx.type === "win" ? "txWin" : "txBet";
         return `
           <div class="tx-item">
@@ -1054,6 +1302,42 @@
       state.sound = !state.sound;
       if (state.sound) playTone(520, 0.08);
       render();
+    });
+
+    // Bingo Events
+    document.querySelectorAll("[data-bingo-bet]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.getElementById("bingoBet").value = btn.dataset.bingoBet;
+      });
+    });
+
+    document.getElementById("startBingoBtn").addEventListener("click", startBingoRound);
+    document.getElementById("drawBallBtn").addEventListener("click", drawBall);
+
+    document.getElementById("autoDrawBtn").addEventListener("click", () => {
+      if (!bingo.active) return;
+      if (bingo.autoTimer) {
+        stopAutoDraw();
+      } else {
+        drawBall();
+        bingo.autoTimer = setInterval(drawBall, 900);
+        document.getElementById("autoDrawBtn").textContent = t("stopAutoBtn");
+      }
+    });
+
+    document.getElementById("bingoGrid").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-cell-idx]");
+      if (!btn || !bingo.active) return;
+      const idx = Number(btn.dataset.cellIdx);
+      const cell = bingo.card[idx];
+      if (!cell || cell.free || cell.marked) return;
+      if (bingo.drawn.includes(cell.num)) {
+        cell.marked = true;
+        playTone(640, 0.08);
+        renderBingoBoard();
+        const winning = checkWin();
+        if (winning) handleBingoWin(winning);
+      }
     });
 
     // Presets for Deposit & Withdraw
@@ -1126,77 +1410,6 @@
       render();
     });
 
-    // Mini-Game Controls
-    document.querySelectorAll(".choice-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.pick = btn.dataset.choice;
-        document.querySelectorAll(".choice-btn").forEach((b) => b.classList.toggle("selected", b === btn));
-      });
-    });
-
-    document.querySelectorAll("[data-bet-mult]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const input = document.getElementById("betAmount");
-        const mult = parseFloat(btn.dataset.betMult);
-        const next = Math.max(1, Math.round((Number(input.value) || 10) * mult));
-        input.value = Math.min(next, Math.max(1, Math.floor(state.balance)));
-      });
-    });
-
-    document.getElementById("betMaxBtn").addEventListener("click", () => {
-      document.getElementById("betAmount").value = Math.max(1, Math.floor(state.balance));
-    });
-
-    document.getElementById("rollBtn").addEventListener("click", () => {
-      if (state.rolling) return;
-      showError("gameError", "");
-      const bet = parseFloat(document.getElementById("betAmount").value);
-
-      if (!Number.isFinite(bet) || bet <= 0) {
-        showError("gameError", t("errAmount"));
-        return;
-      }
-      if (bet > state.balance) {
-        showError("gameError", t("errInsufficient"));
-        playTone(220, 0.16, "sawtooth");
-        return;
-      }
-
-      state.rolling = true;
-      state.balance -= bet;
-      render();
-
-      const diceEl = document.getElementById("diceDisplay");
-      const resultEl = document.getElementById("gameResult");
-      diceEl.classList.add("rolling");
-      playTone(340, 0.08);
-
-      setTimeout(() => {
-        const roll = Math.floor(Math.random() * 6) + 1;
-        const isWin = (state.pick === "low" && roll <= 3) || (state.pick === "high" && roll >= 4);
-
-        diceEl.classList.remove("rolling");
-        diceEl.textContent = roll;
-
-        if (isWin) {
-          const payout = bet * 2;
-          state.balance += payout;
-          addTransaction("win", payout, `Dice: ${roll}`);
-          resultEl.textContent = t("winMsg").replace("{amount}", fmt(payout));
-          resultEl.className = "game-result text-green";
-          playTone(784, 0.18);
-        } else {
-          addTransaction("bet", bet, `Dice: ${roll}`);
-          resultEl.textContent = t("loseMsg").replace("{amount}", fmt(bet));
-          resultEl.className = "game-result text-red";
-          playTone(196, 0.18, "triangle");
-        }
-
-        state.rolling = false;
-        render();
-      }, 450);
-    });
-
     // History Filters
     document.querySelectorAll(".filter-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1211,7 +1424,4 @@
     render();
   </script>
 </body>
-</html>      
-  
-
-         
+</html>
