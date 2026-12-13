@@ -119,12 +119,87 @@
       alert("✅ Saved: Admin " + adminPct + "% / Partner " + (100 - adminPct) + "%");
     }
     function renderUsers() {
-      const q = (document.getElementById("userSearch").value || "").toLowerCase();
-      const list = allWallets.filter(w => [w.username, w.full_name, w.phone].join(" ").toLowerCase().includes(q));
-      document.getElementById("userList").innerHTML = list.map(w =>
-        `<div class="card row"><div><b>${w.full_name || w.username}</b> <small style="color:#9ca3af;">(${w.username})</small><div class="sub">📱 ${w.phone || "No phone"}</div></div><b style="color:#4ade80;">${Number(w.balance || 0).toFixed(2)} ETB</b></div>`
-      ).join("") || `<div class="card sub">No users found</div>`;
-    }
+  const q = (document.getElementById("userSearch").value || "").toLowerCase();
+  const list = allWallets.filter(w => [w.username, w.full_name, w.phone, w.id].join(" ").toLowerCase().includes(q));
+  document.getElementById("usersList").innerHTML = list.map(w => `
+    <div class="card" style="padding:12px;margin-bottom:10px;border:1px solid #2d2640;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #2d2640;">
+        <div>
+          <b>${w.full_name || w.username || "User"}</b>
+          ${w.is_banned ? '<span style="background:#dc2626;color:#fff;font-size:10px;padding:2px 6px;border-radius:6px;margin-left:6px;">BANNED</span>' : ''}
+          <div class="sub">📱 ${w.phone || "No phone"} • @${w.username || "-"}</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="color:#4ade80;font-weight:700;">${Number(w.balance || 0).toFixed(2)} ETB</div>
+          <div class="sub">ID: ${w.id}</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px;font-size:11px;color:#9ca3af;font-weight:700;margin-bottom:6px;">
+        <div>TOTAL WON</div>
+        <div>RANK / POINTS</div>
+        <div>ACTION</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px;align-items:start;">
+        <div style="color:#e879f9;font-weight:700;font-size:15px;padding-top:6px;">
+          ${Number(w.total_won || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <input id="pts-${w.id}" type="number" value="${w.points || 0}" style="width:72px;background:#0b0f17;color:#fbbf24;border:1.5px solid #eab308;border-radius:8px;padding:7px 8px;font-weight:700;font-size:14px;" />
+          <button onclick="savePoints('${w.id}')" style="background:#facc15;color:#000;border:none;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer;">Save</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <button onclick="editUser('${w.id}')" style="background:#3b82f6;color:#fff;border:none;border-radius:8px;padding:7px;font-weight:700;cursor:pointer;">Edit</button>
+          <button onclick="showUserTxs('${w.id}')" style="background:#a855f7;color:#fff;border:none;border-radius:8px;padding:7px;font-weight:700;cursor:pointer;">TXs</button>
+          <button onclick="toggleBan('${w.id}', ${!!w.is_banned})" style="background:${w.is_banned ? '#22c55e' : '#f97316'};color:#fff;border:none;border-radius:8px;padding:7px;font-weight:700;cursor:pointer;">${w.is_banned ? 'Unban' : 'Ban'}</button>
+          <button onclick="deleteUser('${w.id}')" style="background:#ef4444;color:#fff;border:none;border-radius:8px;padding:7px;font-weight:700;cursor:pointer;">Delete User</button>
+        </div>
+      </div>
+    </div>
+  `).join("") || `<div class="card sub">No users found</div>`;
+}
+
+async function savePoints(uid) {
+  const val = Number(document.getElementById("pts-" + uid).value || 0);
+  const { error } = await sb.from("wallets").update({ points: val }).eq("id", uid);
+  if (error) return alert("Error: " + error.message);
+  alert("✅ Points saved!");
+  loadAll();
+}
+
+async function editUser(uid) {
+  const u = allWallets.find(x => String(x.id) === String(uid));
+  if (!u) return;
+  const newBal = prompt("New Balance (ETB):", u.balance || 0);
+  if (newBal === null) return;
+  const newPhone = prompt("Phone Number:", u.phone || "");
+  if (newPhone === null) return;
+  const { error } = await sb.from("wallets").update({ balance: Number(newBal), phone: newPhone }).eq("id", uid);
+  if (error) return alert("Error: " + error.message);
+  alert("✅ User updated!");
+  loadAll();
+}
+
+async function showUserTxs(uid) {
+  const { data } = await sb.from("transactions").select("*").eq("wallet_id", uid).order("created_at", { ascending: false }).limit(15);
+  if (!data || !data.length) return alert("ምንም Transaction የለም።");
+  alert(data.map(t => `${t.tx_type.toUpperCase()} | ${t.amount} ETB | ${t.detail || ""} | ${(t.created_at || "").slice(0, 16)}`).join("\n"));
+}
+
+async function toggleBan(uid, isBanned) {
+  if (!confirm(isBanned ? "Unban ይደረግ?" : "ይህ ተጠቃሚ Ban ይደረግ?")) return;
+  const { error } = await sb.from("wallets").update({ is_banned: !isBanned }).eq("id", uid);
+  if (error) return alert("Error: " + error.message);
+  loadAll();
+}
+
+async function deleteUser(uid) {
+  if (!confirm("⚠️ ይህን ተጠቃሚ እና ታሪኩን ሙሉ በሙሉ ማጥፋት ትፈልጋለህ?")) return;
+  await sb.from("transactions").delete().eq("wallet_id", uid);
+  const { error } = await sb.from("wallets").delete().eq("id", uid);
+  if (error) return alert("Error: " + error.message);
+  alert("🗑️ User deleted!");
+  loadAll();
+}
     async function actDep(id, user, amt, ok) {
       await sb.from("deposit_requests").update({ status: ok ? "approved" : "rejected" }).eq("id", id);
       if (ok) {
@@ -202,7 +277,7 @@
         bets.slice(0, 50).map(t => `<div class="card row"><div><b>${(wMap[t.wallet_id] || {}).username || "User"}</b><div class="sub">${t.detail || ""}</div></div><b>${t.amount} ETB</b></div>`).join("");
 
       renderUsers();
-    }
+    
     loadAll();
   </script>
 </body>
