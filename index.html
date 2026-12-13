@@ -476,20 +476,25 @@ async function loadRanks() {
 function copyRef() { navigator.clipboard.writeText(document.getElementById("refLinkText").textContent); toast("ሊንኩ ኮፒ ተደርጓል!"); }
 function openSupport() { if (tg && tg.openTelegramLink) tg.openTelegramLink(SUPPORT_URL); else window.open(SUPPORT_URL, "_blank"); }
 let soundOn = true, lastSpokenBall = null;
-function toggleSound() { soundOn = !soundOn; const b = document.getElementById("soundBtn"); b.textContent = soundOn ? "🔊 ድምፅ: ON" : "🔇 ድምፅ: OFF"; b.style.color = soundOn ? "#4ade80" : "#94a3b8"; }
+function unlockVoice() { if ("speechSynthesis" in window) window.speechSynthesis.speak(new SpeechSynthesisUtterance("")); }
+document.addEventListener("touchstart", unlockVoice, { once: true });
+document.addEventListener("click", unlockVoice, { once: true });
+function toggleSound() {
+  soundOn = !soundOn;
+  const b = document.getElementById("soundBtn");
+  b.textContent = soundOn ? "🔊 ድምፅ: ON" : "🔇 ድምፅ: OFF";
+  b.style.color = soundOn ? "#4ade80" : "#94a3b8";
+  if (soundOn) speakBall(state.calledBalls[state.calledBalls.length - 1] || 7);
+}
 function getBallLabel(n) { const num = Number(n); return (num<=15?"B":num<=30?"I":num<=45?"N":num<=60?"G":"O") + num; }
 function speakBall(n) {
-  if (!soundOn || !n) return;
+  if (!soundOn || !n || !("speechSynthesis" in window)) return;
   const label = getBallLabel(n);
-  new Audio("sounds/" + label + ".mp3").play().catch(() => {
-    if (!("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(label[0] + " " + label.slice(1));
-    u.lang = "en-US"; u.rate = 0.85; u.pitch = 1.15;
-    window.speechSynthesis.speak(u);
-  });
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(label[0] + " " + label.slice(1));
+  u.lang = "en-US"; u.rate = 0.85; u.pitch = 1.15; u.volume = 1;
+  window.speechSynthesis.speak(u);
 }
-function checkOwnerMenu() { if (state.phone === "0945212390" || localStorage.getItem("feta_is_admin") === "1") { const b = document.getElementById("ownerMenuBtn"); if (b) b.style.display = "block"; } }
 function checkOwnerMenu() { if (userId === "7833483510") { const b = document.getElementById("ownerMenuBtn"); if (b) b.style.display = "block"; } }
 let roundSec = 45, roundPhase = "waiting", callTimer = null;
 function startAutoEngine() {
