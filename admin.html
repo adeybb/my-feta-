@@ -94,8 +94,8 @@
     if (prompt("Admin PIN ያስገቡ (1234):") !== ADMIN_PIN) { document.body.innerHTML = "<h2 style='padding:40px;text-align:center;'>❌ Access Denied</h2>"; throw new Error("Denied"); }
 
     const SB_URL = "https://njvpyyemxvjrvbijrnqr.supabase.co";
-    const SB_KEY = "  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5qdnB5eWVteHZqcnZiaWpybnFyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwNjY4MzIsImV4cCI6MjExMjY0MjgzMn0.y7oSDQeXO9xFGuwQi8Ne7A9BOOtLl_fwOwgPPveGusc";
-const SB_KEY =eyjhbgci...
+    const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5qdnB5eWVteHZqcnZiaWpybnFyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwNjY4MzIsImV4cCI6MjExMjY0MjgzMn0.y7oSDQeXO9xFGuwQi8Ne7A9BOOtLl_fwOwgPPveGusc";
+
     const sb = supabase.createClient(SB_URL, SB_KEY);
 
     let allWallets = [], wMap = {}, adminPct = Number(localStorage.getItem("adminPct") || 70);
