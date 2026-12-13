@@ -491,7 +491,7 @@ function speakBall(n) {
 }
 function checkOwnerMenu() { if (state.phone === "0945212390" || localStorage.getItem("feta_is_admin") === "1") { const b = document.getElementById("ownerMenuBtn"); if (b) b.style.display = "block"; } }
 function openAdminGate() { const pin = prompt("Admin PIN ያስገቡ:"); if (pin === ADMIN_PIN) { localStorage.setItem("feta_is_admin", "1"); window.location.href = "admin.html"; } else if (pin !== null) toast("የተሳሳተ PIN!", true); }
-renderGrid(); renderMasterBoard(); initUser(); syncRound(); setInterval(syncRound, 4000);
+renderGrid(); renderMasterBoard(); initUser(); syncRound(); setInterval(syncRound, 4000); checkOwnerMenu();
 </script>
 </body>
 </html>
