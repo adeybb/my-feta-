@@ -491,7 +491,75 @@ function speakBall(n) {
 }
 function checkOwnerMenu() { if (state.phone === "0945212390" || localStorage.getItem("feta_is_admin") === "1") { const b = document.getElementById("ownerMenuBtn"); if (b) b.style.display = "block"; } }
 function checkOwnerMenu() { if (userId === "7833483510") { const b = document.getElementById("ownerMenuBtn"); if (b) b.style.display = "block"; } }
-renderGrid(); renderMasterBoard(); initUser(); syncRound(); setInterval(syncRound, 4000); checkOwnerMenu();
+let roundSec = 45, roundPhase = "waiting", callTimer = null;
+function startAutoEngine() {
+  setInterval(() => {
+    if (roundPhase === "waiting") {
+      roundSec--;
+      const el = document.getElementById("countdownVal");
+      if (el) el.textContent = "00:" + String(Math.max(0, roundSec)).padStart(2, "0");
+      if (roundSec <= 0) {
+        roundPhase = "playing";
+        if (el) el.textContent = "LIVE";
+        toast("🎱 ጨዋታው ተጀምሯል!");
+        callTimer = setInterval(drawNextBall, 3000);
+      }
+    }
+  }, 1000);
+}
+function drawNextBall() {
+  if (roundPhase !== "playing") return;
+  if (state.calledBalls.length >= 75) { resetRound(); return; }
+  let n;
+  do { n = Math.floor(Math.random() * 75) + 1; } while (state.calledBalls.includes(n));
+  state.calledBalls.push(n);
+  document.getElementById("ballsCount").textContent = state.calledBalls.length + "/75";
+  document.getElementById("currentBall").textContent = getBallLabel(n);
+  document.getElementById("recentBalls").innerHTML = state.calledBalls.slice(-10).reverse().map(b => `<span class="rball">${getBallLabel(b)}</span>`).join("");
+  renderMasterBoard();
+  speakBall(n);
+  state.myCards.forEach(card => card.cols.forEach(col => col.forEach(v => { if (v === n && !card.marked.includes(n)) card.marked.push(n); })));
+  renderMyCards();
+}
+function resetRound() {
+  clearInterval(callTimer); roundPhase = "waiting"; roundSec = 45;
+  state.calledBalls = []; state.myCards = []; state.selectedNums = []; state.prize = 0;
+  document.getElementById("livePrizeVal").textContent = "0.00";
+  document.getElementById("floatPrize").textContent = "0.00";
+  document.getElementById("ticketPrize").textContent = "0.00";
+  document.getElementById("ballsCount").textContent = "0/75";
+  document.getElementById("currentBall").textContent = "--";
+  document.getElementById("recentBalls").innerHTML = '<span style="color:#64748b;font-size:12px">ኳሶች ሲወጡ እዚህ ይታያሉ...</span>';
+  renderGrid(); renderMasterBoard(); renderMyCards();
+}
+const _origBuy = buySelectedCards;
+buySelectedCards = async function() {
+  if (roundPhase !== "waiting") return toast("ጨዋታው ተጀምሯል! ለሚቀጥለው ዙር ይጠብቁ", true);
+  const nums = [...state.selectedNums], cost = nums.length * CARD_PRICE;
+  if (state.mainWallet < cost) { toast("በቂ ሂሳብ የለም! እባክዎ Deposit ያድርጉ", true); switchTab("wallet"); return; }
+  state.prize += cost * 0.8;
+  document.getElementById("livePrizeVal").textContent = state.prize.toFixed(2);
+  document.getElementById("floatPrize").textContent = state.prize.toFixed(2);
+  document.getElementById("ticketPrize").textContent = state.prize.toFixed(2);
+  await _origBuy();
+  try { await sbFetch("transactions", { method: "POST", body: JSON.stringify({ user_id: userId, type: "bet", amount: cost, status: "approved", note: "Cartela #" + nums.join(",") }) }); } catch (e) {}
+};
+claimBingo = async function(ci) {
+  const card = state.myCards[ci], has = (c, r) => card.marked.includes(card.cols[c][r]);
+  let won = false;
+  for (let i = 0; i < 5; i++) if ([0,1,2,3,4].every(j => has(i, j)) || [0,1,2,3,4].every(j => has(j, i))) won = true;
+  if ([0,1,2,3,4].every(i => has(i, i)) || [0,1,2,3,4].every(i => has(i, 4 - i))) won = true;
+  if (!won) return toast("ገና መስመር አልተሞላም!", true);
+  const winAmt = Math.max(state.prize, CARD_PRICE * 2);
+  state.mainWallet += winAmt; renderBalances();
+  toast(`🎉 BINGO! ${winAmt.toFixed(2)} ETB አሸነፉ!`);
+  try {
+    await sbFetch("wallets?user_id=eq." + encodeURIComponent(userId), { method: "PATCH", body: JSON.stringify({ balance: state.mainWallet }) });
+    await sbFetch("transactions", { method: "POST", body: JSON.stringify({ user_id: userId, type: "win", amount: winAmt, status: "approved", note: "Cartela #" + card.num }) });
+  } catch (e) {}
+  setTimeout(resetRound, 4000);
+};
+renderGrid(); renderMasterBoard(); initUser(); syncRound(); setInterval(syncRound, 4000); checkOwnerMenu(); startAutoEngine();
 </script>
 </body>
 </html>
