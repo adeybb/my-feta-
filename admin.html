@@ -232,7 +232,12 @@
         sb.from("deposit_requests").select("*").order("created_at", { ascending: false }).limit(100),
         sb.from("bingo_rounds").select("*").order("id", { ascending: false }).limit(1)
       ]);
-      if (wErr || tErr || dErr || rErr) alert("DB Error: " + (wErr || tErr || dErr || rErr).message);
+      if (wErr || tErr || dErr || rErr) {
+        const msg = (wErr || tErr || dErr || rErr).message;
+        document.getElementById("aStatus").textContent = "ERR: " + msg;
+        document.getElementById("usersList").innerHTML = `<div class="card" style="color:#f87171;">DB Error: ${msg}</div>`;
+        return;
+      }
       allWallets = wallets || [];
       wMap = Object.fromEntries(allWallets.map(w => [w.id, w]));
 
