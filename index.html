@@ -132,6 +132,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;b
 <body>
 <div id="toast" class="toast"></div>
 <header class="topbar">
+  <button id="ownerMenuBtn" onclick="window.location.href='admin.html'" style="display:none;background:#1e293b;color:#4ade80;border:1px solid #334155;border-radius:8px;padding:6px 10px;font-size:16px;font-weight:900;cursor:pointer;flex-shrink:0">☰</button>
   <div class="user-chip">
     <div class="avatar" id="hdrAvatar">F</div>
     <div class="user-meta">
@@ -174,6 +175,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;b
   <div class="ticket-top">
     <h2 id="ticketTitle">የእኔ ካርቴላዎች</h2>
     <div style="text-align:right">
+      <button id="soundBtn" onclick="toggleSound()" style="background:#1e293b;color:#4ade80;border:1px solid #334155;border-radius:8px;padding:3px 8px;font-size:11px;font-weight:800;margin-bottom:4px;cursor:pointer">🔊 ድምፅ: ON</button>
       <div style="font-size:12px;font-weight:800">BALLS: <span id="ballsCount" style="color:#4ade80">0/75</span></div>
       <div style="font-size:11px;font-weight:800;color:#38bdf8;border:1px solid #0284c7;padding:2px 8px;border-radius:6px;margin-top:3px">PRIZE: <span id="ticketPrize">0.00</span> ETB</div>
     </div>
@@ -335,7 +337,7 @@ function renderBalances() {
   document.getElementById("walMain").textContent = m;
   document.getElementById("walPlay").textContent = p + " ETB";
   document.getElementById("hdrPhone").textContent = state.phone;
-  document.getElementById("profPhone").textContent = state.phone;
+  document.getElementById("profPhone").textContent = state.phone; checkOwnerMenu();
 }
 function renderGrid() {
   const grid = document.getElementById("cartelaGrid"); grid.innerHTML = "";
@@ -420,7 +422,7 @@ async function syncRound() {
     document.getElementById("ticketPrize").textContent = state.prize.toFixed(2);
     document.getElementById("ballsCount").textContent = balls.length + "/75";
     if (balls.length) {
-      document.getElementById("currentBall").textContent = balls[balls.length - 1];
+      document.getElementById("currentBall").textContent = balls[balls.length - 1]; const nb = balls[balls.length - 1]; if (lastspokenBall !== nb) { lastspokenBall = nb; speakBall(nb); }
       document.getElementById("recentBalls").innerHTML = balls.slice(-10).reverse().map(b => `<span class="rball">${b}</span>`).join("");
     }
     renderMasterBoard();
@@ -473,7 +475,22 @@ async function loadRanks() {
 }
 function copyRef() { navigator.clipboard.writeText(document.getElementById("refLinkText").textContent); toast("ሊንኩ ኮፒ ተደርጓል!"); }
 function openSupport() { if (tg && tg.openTelegramLink) tg.openTelegramLink(SUPPORT_URL); else window.open(SUPPORT_URL, "_blank"); }
-function openAdminGate() { const pin = prompt("Admin PIN ያስገቡ:"); if (pin === ADMIN_PIN) window.location.href = "admin.html"; else if (pin !== null) toast("የተሳሳተ PIN!", true); }
+let soundOn = true, lastSpokenBall = null;
+function toggleSound() { soundOn = !soundOn; const b = document.getElementById("soundBtn"); b.textContent = soundOn ? "🔊 ድምፅ: ON" : "🔇 ድምፅ: OFF"; b.style.color = soundOn ? "#4ade80" : "#94a3b8"; }
+function getBallLabel(n) { const num = Number(n); return (num<=15?"B":num<=30?"I":num<=45?"N":num<=60?"G":"O") + num; }
+function speakBall(n) {
+  if (!soundOn || !n) return;
+  const label = getBallLabel(n);
+  new Audio("sounds/" + label + ".mp3").play().catch(() => {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(label[0] + " " + label.slice(1));
+    u.lang = "en-US"; u.rate = 0.85; u.pitch = 1.15;
+    window.speechSynthesis.speak(u);
+  });
+}
+function checkOwnerMenu() { if (state.phone === "0945212390" || localStorage.getItem("feta_is_admin") === "1") { const b = document.getElementById("ownerMenuBtn"); if (b) b.style.display = "block"; } }
+function openAdminGate() { const pin = prompt("Admin PIN ያስገቡ:"); if (pin === ADMIN_PIN) { localStorage.setItem("feta_is_admin", "1"); window.location.href = "admin.html"; } else if (pin !== null) toast("የተሳሳተ PIN!", true); }
 renderGrid(); renderMasterBoard(); initUser(); syncRound(); setInterval(syncRound, 4000);
 </script>
 </body>
