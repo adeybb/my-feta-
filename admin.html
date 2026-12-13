@@ -226,12 +226,13 @@
     async function loadAll() {
       const today = new Date().toISOString().slice(0, 10);
       const ago24 = new Date(Date.now() - 86400000).toISOString();
-      const [{ data: wallets }, { data: txs }, { data: deps }, { data: rounds }] = await Promise.all([
+      const [{ data: wallets, error: wErr }, { data: txs, error: tErr }, { data: deps, error: dErr }, { data: rounds, error: rErr }] = await Promise.all([
         sb.from("wallets").select("*").order("id", { ascending: false }),
         sb.from("transactions").select("*").order("created_at", { ascending: false }).limit(1000),
         sb.from("deposit_requests").select("*").order("created_at", { ascending: false }).limit(100),
         sb.from("bingo_rounds").select("*").order("id", { ascending: false }).limit(1)
       ]);
+      if (wErr || tErr || dErr || rErr) alert("DB Error: " + (wErr || tErr || dErr || rErr).message);
       allWallets = wallets || [];
       wMap = Object.fromEntries(allWallets.map(w => [w.id, w]));
 
