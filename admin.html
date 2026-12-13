@@ -249,12 +249,10 @@
         if (!days[d]) days[d] = { dep: 0, withd: 0 };
         if (t.tx_type === "deposit") days[d].dep += a;
         if (t.tx_type === "withdraw" || t.tx_type === "bingo_withdraw") days[d].withd += a;
-        if (d === today) {
-          if (t.tx_type === "deposit") dep += a;
-          else if (t.tx_type === "withdraw" || t.tx_type === "bingo_withdraw") withd += a;
-          else if (t.tx_type === "bet" || t.tx_type === "bingo_bet") bet += a;
-          else if (t.tx_type === "win" || t.tx_type === "bingo_win") win += a;
-        }
+        if (t.tx_type === "deposit") dep += a;
+        else if (t.tx_type === "withdraw" || t.tx_type === "bingo_withdraw") withd += a;
+        else if (t.tx_type === "bet" || t.tx_type === "bingo_bet") bet += a;
+        else if (t.tx_type === "win" || t.tx_type === "bingo_win") win += a;
       });
 
       const r = (rounds && rounds[0]) || {};
