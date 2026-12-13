@@ -371,7 +371,7 @@ function renderBalances() {
 }
 function renderGrid() {
   const grid = document.getElementById("cartelaGrid"); grid.innerHTML = "";
-  for (let i = 1; i <= 100; i++) {
+  for (let i = 1; i <= 400; i++) {
     const d = document.createElement("button"); d.className = "cnum"; d.textContent = i;
     if (state.myCards.some(c => c.num === i)) d.classList.add("mine");
     else if (state.takenNums.includes(i)) d.classList.add("taken");
