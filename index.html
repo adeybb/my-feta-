@@ -362,13 +362,17 @@ async function initUser() {
   document.getElementById("profId").textContent = "ID: #" + userId;
   document.getElementById("refLinkText").textContent = "https://t.me/Adey_feta_app_bot?start=" + userId;
   try {
-    const rows = await sbFetch("wallets?user_id=eq." + encodeURIComponent(userId));
+    const rows = await sbFetch("wallets?or=(user_id.eq." + encodeURIComponent(userId) + ",username.eq." + encodeURIComponent(userName) + ")&limit=1");
     if (rows && rows.length) {
-      const w = rows[0]; state.mainWallet = Number(w.balance || 0); state.playWallet = Number(w.play_balance || 0); state.phone = w.phone || "09xxxxxxxx";
+      const w = rows[0];
+      if (w.is_banned) { document.body.innerHTML = "<h2 style='padding:40px;text-align:center;color:#f87171;'>🚫 Account Banned</h2>"; return; }
+      state.walletId = w.id; state.mainWallet = Number(w.balance || 0); state.playWallet = Number(w.play_balance || 0); state.phone = w.phone || state.phone;
+      if (!w.user_id) await sbFetch("wallets?id=eq." + w.id, { method: "PATCH", body: JSON.stringify({ user_id: userId, full_name: userName }) });
     } else {
-      await sbFetch("wallets", { method: "POST", body: JSON.stringify({ user_id: userId, full_name: userName, balance: 0 }) });
+      const created = await sbFetch("wallets", { method: "POST", headers: { "Prefer": "return=representation" }, body: JSON.stringify({ user_id: userId, username: userName, full_name: userName, balance: 0 }) });
+      if (created && created[0]) state.walletId = created[0].id;
     }
-    renderBalances();
+    renderBalances(); loadTransactions();
   } catch (e) { console.error(e); }
 }
 function renderBalances() {
@@ -395,6 +399,7 @@ function renderGrid() {
   document.getElementById("buyCost").textContent = (state.selectedNums.length * CARD_PRICE) + " ETB";
 }
 function toggleNum(n) {
+  if (state.mainWallet < CARD_PRICE) { toast("ለመጫወት መጀመሪያ Deposit ያድርጉ!", true); switchTab("wallet"); return; }
   const idx = state.selectedNums.indexOf(n);
   if (idx >= 0) state.selectedNums.splice(idx, 1);
   else { if (state.selectedNums.length + state.myCards.length >= 4) return toast("ከ 4 ካርቴላ በላይ መምረጥ አይቻልም", true); state.selectedNums.push(n); }
@@ -413,6 +418,7 @@ function makeCardMatrix(seed) {
 async function buySelectedCards() {
   if (roundPhase !== "waiting") return toast("ጨዋታው ተጀምሯል! ለሚቀጥለው ዙር ይጠብቁ", true);
   const nums = [...state.selectedNums], cost = nums.length * CARD_PRICE;
+  if (!nums.length) return toast("መጀመሪያ ካርቴላ ይምረጡ", true);
   if (state.mainWallet < cost) { toast("በቂ ሂሳብ የለም! እባክዎ Deposit ያድርጉ", true); switchTab("wallet"); return; }
   state.mainWallet -= cost; state.prize += cost * 0.8;
   nums.forEach(n => state.myCards.push({ num: n, cols: makeCardMatrix(n), marked: ["FREE"] }));
@@ -421,8 +427,10 @@ async function buySelectedCards() {
   document.getElementById("ticketPrize").textContent = state.prize.toFixed(2);
   renderBalances(); renderGrid(); renderMyCards(); toast("ካርቴላዎ ተገዝቷል!"); switchTab("ticket");
   try {
-    await sbFetch("wallets?user_id=eq." + encodeURIComponent(userId), { method: "PATCH", body: JSON.stringify({ balance: state.mainWallet }) });
-    await sbFetch("transactions", { method: "POST", body: JSON.stringify({ user_id: userId, type: "bet", amount: cost, status: "approved", note: "Cartela #" + nums.join(",") }) });
+    if (state.walletId) {
+      await sbFetch("wallets?id=eq." + state.walletId, { method: "PATCH", body: JSON.stringify({ balance: state.mainWallet }) });
+      await sbFetch("transactions", { method: "POST", body: JSON.stringify({ wallet_id: state.walletId, tx_type: "bet", amount: cost, detail: "Cartelas: " + nums.join(",") }) });
+    }
   } catch (e) {}
 }
 function renderMyCards() {
@@ -503,34 +511,7 @@ function resetRound() {
   document.getElementById("recentBalls").innerHTML = '<span style="color:#c4b5fd;font-size:12px">ኳሶች ሲወጡ እዚህ ይታያሉ...</span>';
   renderGrid(); renderMasterBoard(); renderMyCards();
 }
-async function submitDeposit() {
-  const amount = Number(document.getElementById("depAmount").value || 0), sms = document.getElementById("depSms").value.trim();
-  if (!amount || !sms) return toast("መጠን እና SMS ያስገቡ", true);
-  try {
-    const res = await fetch(RENDER_URL + "/verify-telebirr", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ user_id: userId, amount, sms_text: sms }) });
-    if (res.ok) { toast("ዲፖዚት ተልኳል!"); closeModal("depositModal"); initUser(); return; }
-  } catch (e) {}
-  await sbFetch("deposit_requests", { method: "POST", body: JSON.stringify({ user_id: userId, amount, reference_text: sms, status: "pending" }) });
-  toast("ጥያቄዎ ለ Admin ተልኳል!"); closeModal("depositModal");
-}
-async function submitWithdraw() {
-  const method = document.getElementById("withMethod").value, account = document.getElementById("withAcc").value.trim(), amount = Number(document.getElementById("withAmt").value || 0);
-  if (!account || amount < 50) return toast("ቢያንስ 50 ETB እና አካውንት ያስገቡ", true);
-  if (state.mainWallet < amount) return toast("በቂ ሂሳብ የለም", true);
-  await sbFetch("transactions", { method: "POST", body: JSON.stringify({ user_id: userId, type: "withdraw", amount, status: "pending", note: `${method}: ${account}` }) });
-  toast("የወጪ ጥያቄ ተልኳል!"); closeModal("withdrawModal"); loadTransactions();
-}
-async function loadTransactions() {
-  const list = document.getElementById("walletHistoryList");
-  try {
-    const rows = await sbFetch("transactions?user_id=eq." + encodeURIComponent(userId) + "&order=created_at.desc&limit=20");
-    if (!rows || !rows.length) { list.innerHTML = '<p style="color:#c4b5fd;text-align:center">ታሪክ የለም</p>'; return; }
-    list.innerHTML = rows.map(tx => {
-      const isNeg = tx.type === "withdraw" || tx.type === "bet";
-      return `<div class="tx-item ${isNeg ? 'neg' : ''}"><div><div class="tx-title">${(tx.type || "TX").toUpperCase()}</div><div class="tx-status">✅ ${tx.status || "Approved"}</div><div class="tx-date">${new Date(tx.created_at).toLocaleString()}</div></div><div class="tx-amt">${isNeg ? '-' : '+'}${Number(tx.amount || 0).toFixed(2)} ETB</div></div>`;
-    }).join("");
-  } catch (e) {}
-}
+  
 async function loadRanks() {
   try {
     const rows = await sbFetch("wallets?order=balance.desc&limit=10");
@@ -539,7 +520,40 @@ async function loadRanks() {
       if (!u) return "<div></div>";
       const pos = idx === 0 ? 2 : idx === 1 ? 1 : 3, cls = pos === 1 ? "first" : pos === 3 ? "third" : "";
       return `<div class="pod-card ${cls}"><div class="pod-badge">${pos}</div><div class="pod-name">${u.full_name || "Player"}</div><div class="pod-cards">${Number(u.balance || 0).toFixed(0)} ETB</div></div>`;
+    }async function submitDeposit() {
+  const amount = Number(document.getElementById("depAmount").value || 0), sms = document.getElementById("depSms").value.trim();
+  if (!amount || !sms) return toast("መጠን እና SMS ያስገቡ", true);
+  toast("እያረጋገጠ ነው...");
+  try {
+    const res = await fetch(RENDER_URL + "/verify-telebirr", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ user_id: userId, username: userName, amount, tx_ref: sms, reference_text: sms }) });
+    const j = await res.json().catch(() => ({}));
+    if (res.ok && j.ok !== false) { toast("✅ ዲፖዚት ጸድቋል!"); closeModal("depositModal"); initUser(); return; }
+  } catch (e) {}
+  await sbFetch("deposit_requests", { method: "POST", body: JSON.stringify({ username: userName, method: "Telebirr", amount, tx_ref: sms, status: "pending" }) });
+  toast("ጥያቄዎ ለ Admin ተልኳል!"); closeModal("depositModal");
+}
+async function submitWithdraw() {
+  const method = document.getElementById("withMethod").value, account = document.getElementById("withAcc").value.trim(), amount = Number(document.getElementById("withAmount").value || 0);
+  if (!account || amount < 50) return toast("ቢያንስ 50 ETB እና አካውንት ያስገቡ", true);
+  if (state.mainWallet < amount) return toast("በቂ ሂሳብ የለም", true);
+  if (!state.walletId) return toast("እባክዎ ገጹን ያድሱ", true);
+  state.mainWallet -= amount; renderBalances();
+  await sbFetch("wallets?id=eq." + state.walletId, { method: "PATCH", body: JSON.stringify({ balance: state.mainWallet }) });
+  await sbFetch("transactions", { method: "POST", body: JSON.stringify({ wallet_id: state.walletId, tx_type: "withdraw", amount, detail: `${method}: ${account}` }) });
+  toast("የወጪ ጥያቄ ተልኳል!"); closeModal("withdrawModal"); loadTransactions();
+}
+async function loadTransactions() {
+  const list = document.getElementById("walletHistoryList");
+  if (!state.walletId) return;
+  try {
+    const rows = await sbFetch("transactions?wallet_id=eq." + state.walletId + "&order=created_at.desc&limit=20");
+    if (!rows || !rows.length) { list.innerHTML = `<p style="color:#c4b5fd;text-align:center;">ታሪክ የለም</p>`; return; }
+    list.innerHTML = rows.map(tx => {
+      const isNeg = tx.tx_type === "withdraw" || tx.tx_type === "bet";
+      return `<div class="tx-item ${isNeg ? 'neg' : ''}"><div><div class="tx-title">${(tx.tx_type || "TX").toUpperCase()}</div><div class="tx-status">${tx.detail || ""}</div></div><div class="tx-amt ${isNeg ? 'neg' : 'pos'}">${isNeg ? '-' : '+'}${Number(tx.amount || 0).toFixed(2)} ETB</div></div>`;
     }).join("");
+  } catch (e) {}
+}).join("");
     document.getElementById("rankList").innerHTML = rows.slice(3).map((u, i) => `<div class="rank-row"><div class="rank-left"><div class="rank-num">${i + 4}</div><div style="font-weight:700">${u.full_name || "Player"}</div></div><div style="color:#fde047;font-weight:800">${Number(u.balance || 0).toFixed(0)} ETB</div></div>`).join("");
   } catch (e) {}
 }
