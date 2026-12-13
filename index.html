@@ -553,8 +553,18 @@ async function loadTransactions() {
       return `<div class="tx-item ${isNeg ? 'neg' : ''}"><div><div class="tx-title">${(tx.tx_type || "TX").toUpperCase()}</div><div class="tx-status">${tx.detail || ""}</div></div><div class="tx-amt ${isNeg ? 'neg' : 'pos'}">${isNeg ? '-' : '+'}${Number(tx.amount || 0).toFixed(2)} ETB</div></div>`;
     }).join("");
   } catch (e) {}
-}).join("");
-    document.getElementById("rankList").innerHTML = rows.slice(3).map((u, i) => `<div class="rank-row"><div class="rank-left"><div class="rank-num">${i + 4}</div><div style="font-weight:700">${u.full_name || "Player"}</div></div><div style="color:#fde047;font-weight:800">${Number(u.balance || 0).toFixed(0)} ETB</div></div>`).join("");
+}
+async function loadRanks() {
+  try {
+    const rows = await sbFetch("wallets?order=balance.desc&limit=10");
+    if (!rows || !rows.length) return;
+    const top3 = rows.slice(0, 3);
+    document.getElementById("podiumArea").innerHTML = [top3[1], top3[0], top3[2]].map((u, idx) => {
+      if (!u) return "<div></div>";
+      const pos = idx === 0 ? 2 : idx === 1 ? 1 : 3, cls = pos === 1 ? "first" : pos === 3 ? "third" : "";
+      return `<div class="pod-card ${cls}"><div class="pod-badge">${pos}</div><div class="pod-name">${u.full_name || u.username || "Player"}</div><div class="pod-cards">${Number(u.balance || 0).toFixed(0)} ETB</div></div>`;
+    }).join("");
+    document.getElementById("rankList").innerHTML = rows.slice(3).map((u, i) => `<div class="rank-row"><div class="rank-left"><div class="rank-num">${i + 4}</div><div>${u.full_name || u.username || "Player"}</div></div><b style="color:#fde047;">${Number(u.balance || 0).toFixed(0)} ETB</b></div>`).join("");
   } catch (e) {}
 }
 function copyRef() { navigator.clipboard.writeText(document.getElementById("refLinkText").textContent); toast("ሊንኩ ኮፒ ተደርጓል!"); }
