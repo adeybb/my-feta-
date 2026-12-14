@@ -300,14 +300,45 @@ function filterWithdraws(q) {
         <div class="card row"><div><b>${d.username}</b> - ${d.tx_ref}<div class="sub">${d.status}</div></div><b style="color:#4ade80;">+${d.amount} ETB</b></div>
       `).join("") || `<div class="card sub">No deposits in last 24h</div>`;
 
-      const wTxs = (txs || []).filter(t => t.tx_type === "withdraw" || t.tx_type === "bingo_withdraw");
+     const wTxs = (txs || []).filter(t => t.tx_type === "withdraw" || t.tx_type === "bingo_withdraw");
 const wTotal = wTxs.reduce((s, t) => s + Number(t.amount || 0), 0);
-const wHead = `<div class="card" style="border-color:#f59e0b;text-align:center;margin-bottom:10px;"><b style="color:#fbbf24;">📥 Total Pending Withdraws: ${wTotal.toFixed(2)} ETB</b><div class="sub">(${wTxs.length} requests)</div></div><input class="inp" style="margin-bottom:10px;" placeholder="🔍 Search Phone, Name, or Amount..." oninput="filterWithdraws(this.value)" />`;
-document.getElementById("sec-withdraws").innerHTML = wHead + (wTxs.map(t => {
+const birrBal = (allWallets || []).reduce((s, w) => s + Number(w.balance || 0), 0);
+const gStat = (r.status || "WAITING").toUpperCase();
+const wHead = `
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+  <div class="card" style="padding:8px 12px;margin:0;display:flex;gap:14px;font-size:12px;">
+    <div><div class="sub">GAME STATUS</div><b style="color:${gStat==="PLAYING"?"#4ade80":"#fbbf24"};">${gStat}</b></div>
+    <div><div class="sub">LIVE JACKPOT</div><b style="color:#fbbf24;">${Number(r.prize_pool||0).toFixed(2)} ETB</b></div>
+  </div>
+  <button class="btn" style="background:#2563eb;color:#fff;padding:8px 12px;" onclick="loadAll()">🔄 Refresh Data</button>
+</div>
+<div class="card" style="border:1px dashed #06b6d4;text-align:center;margin-bottom:10px;">
+  <b style="color:#38bdf8;font-size:15px;">💰 Birr Balance: ${birrBal.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})} ETB</b>
+  <div class="sub">Remaining after approved withdrawals</div>
+</div>
+<div class="card" style="border:1px dashed #f59e0b;text-align:center;margin-bottom:10px;">
+  <b style="color:#fbbf24;font-size:15px;">📥 Total Pending Withdrawals: ${wTotal.toFixed(2)} ETB</b>
+  <div class="sub">(${wTxs.length} requests)</div>
+</div>
+<input class="inp" style="margin-bottom:10px;" placeholder="🔍 Search Phone, Bank, or Amount..." oninput="filterWithdraws(this.value)" />
+<div class="card" style="padding:8px 10px;overflow-x:auto;">
+  <table style="width:100%;border-collapse:collapse;font-size:13px;">
+    <thead><tr style="color:#94a3b8;font-size:11px;text-align:left;border-bottom:1px solid #1e293b;">
+      <th style="padding:6px;">AMOUNT</th><th style="padding:6px;">SENT TO (ACCOUNT)</th><th style="padding:6px;">ACTION</th>
+    </tr></thead><tbody>` + (wTxs.map(t => {
   const u = wMap[t.wallet_id] || {};
+  const acc = (t.detail || "").replace(/^[^:]+:\s*/, "").trim();
   const q = `${u.full_name || ""} ${u.username || ""} ${u.phone || ""} ${t.detail || ""} ${t.amount || ""}`.toLowerCase();
-  return `<div class="card row w-row" data-q="${q.replace(/"/g, "")}"><div><b>${u.full_name || u.username || "User"}</b><div class="sub">${t.detail || ""}</div><b style="color:#f87171;">-${Number(t.amount || 0).toFixed(2)} ETB</b></div><div style="display:flex;flex-direction:column;gap:5px;"><button class="btn" style="background:#7c3aed;color:#fff;" onclick="showWUser('${t.wallet_id}')">👁️ User</button><button class="btn btn-ok" onclick="actWithdraw('${t.id}','${t.wallet_id}',${Number(t.amount || 0)},true)">✅ Approve</button><button class="btn btn-no" onclick="actWithdraw('${t.id}','${t.wallet_id}',${Number(t.amount || 0)},false)">❌ Reject</button></div></div>`;
-}).join("") || `<div class="card sub">No pending withdraws</div>`);
+  return `<tr class="w-row" data-q="${q.replace(/"/g, "")}" style="border-bottom:1px solid #1e293b;">
+    <td style="padding:8px 6px;"><b style="color:#fb923c;">${Number(t.amount||0).toFixed(2)}<br>ETB</b></td>
+    <td style="padding:8px 6px;"><div onclick="navigator.clipboard.writeText('${acc}');alert('📋 Copied: ${acc}')" style="color:#38bdf8;font-family:monospace;font-size:14px;cursor:pointer;text-decoration:underline;">${acc || t.detail || "-"} 📋</div><div class="sub">${u.full_name || u.username || "User"}</div></td>
+    <td style="padding:8px 6px;"><div style="display:flex;flex-direction:column;gap:4px;">
+      <button class="btn" style="background:#8b5cf6;color:#fff;padding:5px 8px;font-size:11px;" onclick="showWUser('${t.wallet_id}')">👁️ User</button>
+      <button class="btn btn-ok" style="padding:5px 8px;font-size:11px;" onclick="actWithdraw('${t.id}','${t.wallet_id}',${Number(t.amount||0)},true)">✅ Approve</button>
+      <button class="btn btn-no" style="padding:5px 8px;font-size:11px;" onclick="actWithdraw('${t.id}','${t.wallet_id}',${Number(t.amount||0)},false)">❌ Reject</button>
+    </div></td></tr>`;
+}).join("") || `<tr><td colspan="3" class="sub" style="padding:12px;text-align:center;">No pending withdraws</td></tr>`) + `</tbody></table></div>`;
+document.getElementById("sec-withdraws").innerHTML = wHead;
 
       const wins = (txs || []).filter(t => t.tx_type === "win" || t.tx_type === "bingo_win");
       document.getElementById("sec-winners").innerHTML = wins.map(t => {
