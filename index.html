@@ -460,10 +460,12 @@ async function claimBingo(ci) {
   const winAmt = Math.max(state.prize, CARD_PRICE * 2);
   state.mainWallet += winAmt; renderBalances();
   toast(`🎉 BINGO! ${winAmt.toFixed(2)} ETB አሸነፉ!`);
-  try {
-    await sbFetch("wallets?user_id=eq." + encodeURIComponent(userId), { method: "PATCH", body: JSON.stringify({ balance: state.mainWallet }) });
-    await sbFetch("transactions", { method: "POST", body: JSON.stringify({ user_id: userId, type: "win", amount: winAmt, status: "approved", note: "Cartela #" + card.num }) });
-  } catch (e) {}
+  if (state.walletId) {
+    try {
+      await sbfetch("wallets?id=eq." + state.walletId, { method: "PATCH", body: JSON.stringify({ balance: state.mainWallet }) });
+      await sbfetch("transactions", { method: "POST", body: JSON.stringify({ wallet_id: state.walletId, tx_type: "win", amount: winAmt, detail: "Cartela #" + card.num }) });
+    } catch (e) {}
+  }
   setTimeout(resetRound, 4000);
 }
 function toggleMasterBoard() { document.getElementById("masterBoard").classList.toggle("open"); }
