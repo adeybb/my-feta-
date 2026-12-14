@@ -532,11 +532,12 @@ async function claimBingo(ci) {
   } catch (e) {}
   if (callTimer) { clearInterval(callTimer); callTimer = null; }
   roundPhase = "ended";
-  const winAmt = state.prize > 0 ? state.prize : (CARD_PRICE * 0.8);
+  const winAmt = state.prize > 0 ? state.prize : (CARD_PRICE * 0.7);
   state.mainWallet += winAmt; renderBalances();
   const winMsg = `🎉 BINGO! አሸናፊ: ${userName} | ካርቴላ #${card.num} | ${winAmt.toFixed(2)} ETB`;
   document.getElementById("roundStatusPill").textContent = winMsg;
   toast(winMsg);
+  try { new Audio(encodeURI("New Recording 15.m4a")).play().catch(() => {}); } catch (e) {}
   if (state.walletId) {
     try {
       await sbfetch("wallets?id=eq." + state.walletId, { method: "PATCH", body: JSON.stringify({ balance: state.mainWallet }) });
