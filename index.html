@@ -117,6 +117,66 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;b
 .field input,.field select,.field textarea{width:100%;background:#0d0718;border:1px solid var(--border);color:#fff;border-radius:10px;padding:10px;font-size:14px;}
 .toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:var(--purple);border:1px solid var(--gold);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:700;z-index:200;display:none;}
 .toast.show{display:block;}
+  #derashOrb {
+  position: fixed;
+  right: 14px;
+  bottom: 78px;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, #0f2942, #071222 82%);
+  border: 2px solid rgba(56, 189, 248, 0.78);
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.45), inset 0 0 14px rgba(14, 165, 233, 0.25);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  z-index: 900;
+  pointer-events: none;
+  animation: orbGlow 2.4s ease-in-out infinite;
+}
+#derashOrb .orb-live {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9px;
+  font-weight: 800;
+  color: #f87171;
+  letter-spacing: 0.6px;
+}
+#derashOrb .orb-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ef4444;
+  animation: orbBlink 1.1s infinite;
+}
+#derashOrb .orb-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  color: #bae6fd;
+  margin-top: 1px;
+}
+#derashOrb .orb-val {
+  font-size: 16px;
+  font-weight: 900;
+  color: #38bdf8;
+  line-height: 1.1;
+}
+#derashOrb .orb-cur {
+  font-size: 9px;
+  font-weight: 700;
+  color: #7dd3fc;
+}
+@keyframes orbGlow {
+  0%, 100% { box-shadow: 0 0 14px rgba(56, 189, 248, 0.4), inset 0 0 12px rgba(14, 165, 233, 0.22); }
+  50% { box-shadow: 0 0 26px rgba(56, 189, 248, 0.75), inset 0 0 18px rgba(14, 165, 233, 0.38); }
+}
+@keyframes orbBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
 </style>
 </head>
 <body>
@@ -609,4 +669,18 @@ function openSupport() { if (tg && tg.openTelegramLink) tg.openTelegramLink(SUPP
 renderGrid(); renderMasterBoard(); initUser(); checkOwnerMenu(); startAutoEngine();
 </script>
 </body>
+  <div id="derashOrb">
+  <div class="orb-live"><span class="orb-dot"></span> LIVE</div>
+  <div class="orb-lbl">ደራሽ</div>
+  <div class="orb-val" id="derashOrbVal">0.00</div>
+  <div class="orb-cur">ETB</div>
+</div>
+<script>
+setInterval(function () {
+  var el = document.getElementById("derashOrbVal");
+  if (el && typeof state !== "undefined") {
+    el.textContent = Number(state.prize || 0).toFixed(2);
+  }
+}, 500);
+</script>
 </html>
