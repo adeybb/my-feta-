@@ -227,7 +227,25 @@
       }
       loadAll();
     }
-
+async function actWithdraw(id, wid, amt, ok) {
+  if (!confirm(ok ? "✅ ይህንን Withdraw Approve ላድርገው?" : "❌ ይህንን Withdraw Reject አድርጌ ገንዘቡን ልመልሰው?")) return;
+  await sb.from("transactions").update({ tx_type: ok ? "withdraw_approved" : "withdraw_rejected" }).eq("id", id);
+  if (!ok) {
+    const w = allWallets.find(x => String(x.id) === String(wid));
+    if (w) await sb.from("wallets").update({ balance: Number(w.balance || 0) + Number(amt) }).eq("id", w.id);
+  }
+  loadAll();
+}
+function showWUser(wid) {
+  const u = allWallets.find(x => String(x.id) === String(wid)) || {};
+  alert(`👤 ${u.full_name || u.username || "User"}\n📞 Phone: ${u.phone || "-"}\n💰 Main: ${Number(u.balance || 0).toFixed(2)} ETB\n🎮 Play: ${Number(u.play_balance || 0).toFixed(2)} ETB`);
+}
+function filterWithdraws(q) {
+  q = (q || "").toLowerCase();
+  document.querySelectorAll("#sec-withdraws .w-row").forEach(el => {
+    el.style.display = el.dataset.q.includes(q) ? "" : "none";
+  });
+}
     async function loadAll() {
       const today = new Date().toISOString().slice(0, 10);
       const ago24 = new Date(Date.now() - 86400000).toISOString();
@@ -283,10 +301,13 @@
       `).join("") || `<div class="card sub">No deposits in last 24h</div>`;
 
       const wTxs = (txs || []).filter(t => t.tx_type === "withdraw" || t.tx_type === "bingo_withdraw");
-      document.getElementById("sec-withdraws").innerHTML = wTxs.map(t => {
-        const u = wMap[t.wallet_id] || {};
-        return `<div class="card row"><div><b>${u.full_name || u.username || "User"}</b><div class="sub">${t.detail || ""}</div></div><b style="color:#f87171;">-${t.amount} ETB</b></div>`;
-      }).join("") || `<div class="card sub">No withdraws</div>`;
+const wTotal = wTxs.reduce((s, t) => s + Number(t.amount || 0), 0);
+const wHead = `<div class="card" style="border-color:#f59e0b;text-align:center;margin-bottom:10px;"><b style="color:#fbbf24;">📥 Total Pending Withdraws: ${wTotal.toFixed(2)} ETB</b><div class="sub">(${wTxs.length} requests)</div></div><input class="inp" style="margin-bottom:10px;" placeholder="🔍 Search Phone, Name, or Amount..." oninput="filterWithdraws(this.value)" />`;
+document.getElementById("sec-withdraws").innerHTML = wHead + (wTxs.map(t => {
+  const u = wMap[t.wallet_id] || {};
+  const q = `${u.full_name || ""} ${u.username || ""} ${u.phone || ""} ${t.detail || ""} ${t.amount || ""}`.toLowerCase();
+  return `<div class="card row w-row" data-q="${q.replace(/"/g, "")}"><div><b>${u.full_name || u.username || "User"}</b><div class="sub">${t.detail || ""}</div><b style="color:#f87171;">-${Number(t.amount || 0).toFixed(2)} ETB</b></div><div style="display:flex;flex-direction:column;gap:5px;"><button class="btn" style="background:#7c3aed;color:#fff;" onclick="showWUser('${t.wallet_id}')">👁️ User</button><button class="btn btn-ok" onclick="actWithdraw('${t.id}','${t.wallet_id}',${Number(t.amount || 0)},true)">✅ Approve</button><button class="btn btn-no" onclick="actWithdraw('${t.id}','${t.wallet_id}',${Number(t.amount || 0)},false)">❌ Reject</button></div></div>`;
+}).join("") || `<div class="card sub">No pending withdraws</div>`);
 
       const wins = (txs || []).filter(t => t.tx_type === "win" || t.tx_type === "bingo_win");
       document.getElementById("sec-winners").innerHTML = wins.map(t => {
