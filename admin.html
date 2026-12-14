@@ -180,17 +180,19 @@
     }
 
     async function editUser(uid) {
-      const u = allWallets.find(x => String(x.id) === String(uid));
-      if (!u) return;
-      const newBal = prompt("New Balance (ETB):", u.balance || 0);
-      if (newBal === null) return;
-      const newPhone = prompt("Phone Number:", u.phone || "");
-      if (newPhone === null) return;
-      const { error } = await sb.from("wallets").update({ balance: Number(newBal), phone: newPhone }).eq("id", uid);
-      if (error) return alert("Error: " + error.message);
-      alert("✅ User updated!");
-      loadAll();
-    }
+  const u = allWallets.find(x => String(x.id) === String(uid));
+  if (!u) return;
+  const newBal = prompt("Main Wallet (ETB):", u.balance || 0);
+  if (newBal === null) return;
+  const newPlay = prompt("Play Wallet (ETB):", u.play_balance || 0);
+  if (newPlay === null) return;
+  const newPhone = prompt("Phone Number:", u.phone || "");
+  if (newPhone === null) return;
+  const { error } = await sb.from("wallets").update({ balance: Number(newBal), play_balance: Number(newPlay), phone: newPhone }).eq("id", uid);
+  if (error) return alert("Error: " + error.message);
+  alert("✅ User updated!");
+  loadAll();
+}
 
     async function showUserTxs(uid) {
       const { data } = await sb.from("transactions").select("*").eq("wallet_id", uid).order("created_at", { ascending: false }).limit(15);
