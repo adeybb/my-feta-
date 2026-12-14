@@ -521,7 +521,9 @@ function renderMyCards() {
 }
 function markCell(ci, val) {
   if (val === "FREE") return;
-  const num = Number(val), m = state.myCards[ci].marked, idx = m.indexOf(num);
+  const num = Number(val);
+  if (!state.calledBalls.includes(num)) return toast("ይህ ቁጥር ገና አልተጠራም!", true);
+  const m = state.myCards[ci].marked, idx = m.indexOf(num);
   if (idx >= 0) m.splice(idx, 1); else m.push(num);
   renderMyCards();
 }
