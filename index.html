@@ -483,7 +483,7 @@ async function buySelectedCards() {
   if (!nums.length) return toast("መጀመሪያ ካርቴላ ይምረጡ", true);
   if ((state.playWallet + state.mainWallet) < cost) { toast("በቂ ሂሳብ የለም! እባክዎ Deposit ያድርጉ", true); switchTab("wallet"); return; }
   try {
-    const br = await fetch(RENDER_URL + "/buy-cards", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ nums, prizeAdd: cost * 0.8 }) });
+    const br = await fetch(RENDER_URL + "/buy-cards", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ nums, prizeAdd: cost * 0.7 }) });
     const bj = await br.json();
     if (!bj.ok) return toast("⚠️ ካርቴላው ተይዟል ወይም ዙሩ ተጀምሯል!", true);
   } catch (e) {}
