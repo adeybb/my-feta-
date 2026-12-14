@@ -358,7 +358,7 @@ async function loadCallerBuf() {
   callerLoading = true;
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    const res = await fetch("caller.mp3?v=2");
+    const res = await fetch("caller.am.mp3");
     const arr = await res.arrayBuffer();
     callerBuf = await audioCtx.decodeAudioData(arr);
   } catch (e) {}
@@ -405,7 +405,7 @@ function speakBall(n) {
     callerSrc = audioCtx.createBufferSource();
     callerSrc.buffer = callerBuf;
     callerSrc.connect(audioCtx.destination);
-    callerSrc.start(0, seg[0], seg[1] + 0.05);
+    callerSrc.start(0, seg[0], seg[1] + 0.22);
   } catch (e) {}
 }
 function toast(msg, err = false) { const t = document.getElementById("toast"); t.textContent = msg; t.style.background = err ? "#e11d48" : "#7e22ce"; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 3000); }
