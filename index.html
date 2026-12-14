@@ -632,14 +632,17 @@ function resetRound() {
   toast("ጥያቄዎ ለ Admin ተልኳል!"); closeModal("depositModal");
 }
 async function submitWithdraw() {
-  const method = document.getElementById("withMethod").value, account = document.getElementById("withAcc").value.trim(), amount = Number(document.getElementById("withAmount").value || 0);
-  if (!account || amount < 10) return toast("ቢያንስ 10 ETB እና አካውንት ያስገቡ", true);
-  if (state.mainWallet < amount) return toast("በቂ ሂሳብ የለም", true);
-  if (!state.walletId) return toast("እባክዎ ገጹን ያድሱ", true);
-  state.mainWallet -= amount; renderBalances();
-  await sbfetch("wallets?id=eq." + state.walletId, { method: "PATCH", body: JSON.stringify({ balance: state.mainWallet }) });
-  await sbfetch("transactions", { method: "POST", body: JSON.stringify({ wallet_id: state.walletId, tx_type: "withdraw", amount, detail: `${method}: ${account}` }) });
-  toast("የወጪ ጥያቄ ተልኳል!"); closeModal("withdrawModal"); loadTransactions();
+  const method = document.getElementById("withMethod").value, account = document.getElementById("withAcc").value.trim(), amount = Number(document.getElementById("withAmt").value);
+  if (!account || amount < 10) return alert("ቢያንስ 10 ETB እና አካውንት ያስገቡ");
+  if (state.mainWallet < amount) return alert("በቂ ሂሳብ የለም");
+  if (!state.walletId) return alert("እባክዎ ትንሽ ይቆዩ (walletId የለም)");
+  try {
+    const newBal = state.mainWallet - amount;
+    await sbfetch("wallets?id=eq." + state.walletId, { method: "PATCH", body: JSON.stringify({ balance: newBal }) });
+    await sbfetch("transactions", { method: "POST", body: JSON.stringify({ wallet_id: state.walletId, tx_type: "withdraw", amount, detail: method + ": " + account }) });
+    state.mainWallet = newBal; renderBalances();
+    toast("የወጪ ጥያቄ ተልኳል!"); closeModal("withdrawModal"); loadTransactions();
+  } catch (e) { alert("ERR: " + (e.message || e)); }
 }
 async function loadTransactions() {
   const list = document.getElementById("walletHistoryList");
