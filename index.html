@@ -482,9 +482,15 @@ function startAutoEngine() {
       const el = document.getElementById("countdownVal");
       if (el) el.textContent = "00:" + String(Math.max(0, roundSec)).padStart(2, "0");
       if (roundSec <= 0) {
+        if (state.myCards.length === 0) {
+          roundSec = 45;
+          return;
+        }
         roundPhase = "playing";
         if (el) el.textContent = "LIVE";
         document.getElementById("roundStatusPill").textContent = "🔴 ጨዋታው እየተካሄደ ነው";
+        switchTab("ticket");
+        document.getElementById("tvMasterBoard")?.classList.add("open");
         callTimer = setInterval(drawNextBall, 3000);
       }
     }
