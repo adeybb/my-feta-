@@ -82,7 +82,7 @@
     <section id="sec-winners" class="sec"></section>
     <section id="sec-finance" class="sec"></section>
     <section id="sec-players" class="sec"></section>
-    <section id="sec-game" class="sec"><iframe src="index.html" style="width:100%;height:82vh;border:none;border-radius:14px;background:#090514"></iframe></section>
+    <section id="sec-game" class="sec"><div class="card" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;"><span style="font-weight:700;color:#fde047;">🎁 የደራሽ ቦነስ (ETB):</span><input id="bonusPotInp" type="number" min="0" placeholder="0" style="width:110px;padding:8px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;"><button onclick="setBonusPot()" style="padding:8px 14px;border-radius:8px;border:none;background:#eab308;color:#000;font-weight:800;cursor:pointer;">አስገባ</button><span id="bonusPotMsg" style="font-size:12px;color:#38bdf8;"></span></div><script>async function setBonusPot(){const v=Number(document.getElementById('bonusPotInp').value||0);const m=document.getElementById('bonusPotMsg');m.textContent='በመላክ ላይ...';try{const r=await fetch('https://feta-bot-server.onrender.com/set-bonus',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:'4521',bonus:v})});const j=await r.json();m.textContent=j.ok?('✅ አሁን ያለው ቦነስ: '+j.bonusPot+' ETB'):'❌ ስህተት';}catch(e){m.textContent='❌ አልተሳካም';}}</script><iframe src="index.html" style="width:100%;height:78vh;border:none;border-radius:14px;background:#090514;"></iframe></section>
     <section id="sec-profit" class="sec">
       <div class="card">
         <b>Admin vs Partner Profit %</b>
