@@ -312,7 +312,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;b
     <h3>💸 ወጪ ማድረግ (Withdraw)</h3>
     <div class="field"><label>ዘዴ</label><select id="withMethod"><option value="Telebirr">Telebirr (ቴሌብር)</option><option value="CBE Bank">CBE Bank</option></select></div>
     <div class="field"><label>ስልክ / አካውንት ቁጥር</label><input id="withAcc" type="text" placeholder="09xxxxxxxx" /></div>
-    <div class="field"><label>መጠን (ETB)</label><input id="withAmt" type="number" min="50" placeholder="200" /></div>
+    <div class="field"><label>መጠን (ETB)</label><input id="withAmt" type="number" min="10" placeholder="200" /></div>
     <div style="display:flex;gap:8px;justify-content:flex-end">
       <button class="btn btn-dark" onclick="closeModal('withdrawModal')">ዝጋ</button>
       <button class="btn btn-red" onclick="submitWithdraw()">ጠይቅ</button>
@@ -633,12 +633,12 @@ function resetRound() {
 }
 async function submitWithdraw() {
   const method = document.getElementById("withMethod").value, account = document.getElementById("withAcc").value.trim(), amount = Number(document.getElementById("withAmount").value || 0);
-  if (!account || amount < 50) return toast("ቢያንስ 50 ETB እና አካውንት ያስገቡ", true);
+  if (!account || amount < 10) return toast("ቢያንስ 10 ETB እና አካውንት ያስገቡ", true);
   if (state.mainWallet < amount) return toast("በቂ ሂሳብ የለም", true);
   if (!state.walletId) return toast("እባክዎ ገጹን ያድሱ", true);
   state.mainWallet -= amount; renderBalances();
-  await sbFetch("wallets?id=eq." + state.walletId, { method: "PATCH", body: JSON.stringify({ balance: state.mainWallet }) });
-  await sbFetch("transactions", { method: "POST", body: JSON.stringify({ wallet_id: state.walletId, tx_type: "withdraw", amount, detail: `${method}: ${account}` }) });
+  await sbfetch("wallets?id=eq." + state.walletId, { method: "PATCH", body: JSON.stringify({ balance: state.mainWallet }) });
+  await sbfetch("transactions", { method: "POST", body: JSON.stringify({ wallet_id: state.walletId, tx_type: "withdraw", amount, detail: `${method}: ${account}` }) });
   toast("የወጪ ጥያቄ ተልኳል!"); closeModal("withdrawModal"); loadTransactions();
 }
 async function loadTransactions() {
