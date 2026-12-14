@@ -423,7 +423,7 @@ async function initUser() {
   document.getElementById("profId").textContent = "ID: #" + userId;
   document.getElementById("refLinkText").textContent = "https://t.me/Adey_feta_app_bot?start=" + userId;
   try {
-    const rows = await sbFetch("wallets?or=(user_id.eq." + encodeURIComponent(userId) + ",username.eq." + encodeURIComponent(userName) + ")&limit=1");
+    const rows = await sbFetch("wallets?or=(user_id.eq." + encodeURIComponent(userId) + ",username.eq.tg_" + encodeURIComponent(userId) + ")&order=balance.desc&limit=1");
     if (rows && rows.length) {
       const w = rows[0];
       if (w.is_banned) { document.body.innerHTML = "<h2 style='padding:40px;text-align:center;color:#f87171;'>🚫 Account Banned</h2>"; return; }
