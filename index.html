@@ -434,7 +434,7 @@ async function initUser() {
       if (created && created[0]) state.walletId = created[0].id;
     }
     renderBalances(); loadTransactions();
-  } catch (e) { console.error(e); }
+  } catch (e) { console.error(e); toast("ERR: " + (e.message || e), true); }
 }
 function renderBalances() {
   const m = state.mainWallet.toFixed(2), p = state.playWallet.toFixed(2);
