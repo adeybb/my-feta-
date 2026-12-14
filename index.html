@@ -460,9 +460,13 @@ async function claimBingo(ci) {
   for (let i = 0; i < 5; i++) if ([0,1,2,3,4].every(j => has(i, j)) || [0,1,2,3,4].every(j => has(j, i))) won = true;
   if ([0,1,2,3,4].every(i => has(i, i)) || [0,1,2,3,4].every(i => has(i, 4 - i))) won = true;
   if (!won) return toast("ገና መስመር አልተሞላም!", true);
-  const winAmt = Math.max(state.prize, CARD_PRICE * 2);
+  if (callTimer) { clearInterval(callTimer); callTimer = null; }
+  roundPhase = "ended";
+  const winAmt = state.prize > 0 ? state.prize : (CARD_PRICE * 0.8);
   state.mainWallet += winAmt; renderBalances();
-  toast(`🎉 BINGO! ${winAmt.toFixed(2)} ETB አሸነፉ!`);
+  const winMsg = `🎉 BINGO! አሸናፊ: ${userName} | ካርቴላ #${card.num} | ${winAmt.toFixed(2)} ETB`;
+  document.getElementById("roundStatusPill").textContent = winMsg;
+  toast(winMsg);
   if (state.walletId) {
     try {
       await sbfetch("wallets?id=eq." + state.walletId, { method: "PATCH", body: JSON.stringify({ balance: state.mainWallet }) });
@@ -510,6 +514,13 @@ function drawNextBall() {
   renderMasterBoard(); speakBall(n);
   state.myCards.forEach(card => card.cols.forEach(col => col.forEach(v => { if (v === n && !card.marked.includes(n)) card.marked.push(n); })));
   renderMyCards();
+  for (let ci = 0; ci < state.myCards.length; ci++) {
+    const card = state.myCards[ci], has = (c, r) => card.marked.includes(card.cols[c][r]);
+    let won = false;
+    for (let i = 0; i < 5; i++) if ([0,1,2,3,4].every(j => has(i, j)) || [0,1,2,3,4].every(j => has(j, i))) won = true;
+    if ([0,1,2,3,4].every(i => has(i, i)) || [0,1,2,3,4].every(i => has(i, 4 - i))) won = true;
+    if (won) { claimBingo(ci); break; }
+  }
 }
 function resetRound() {
   clearInterval(callTimer); roundPhase = "waiting"; roundSec = 45;
