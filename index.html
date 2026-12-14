@@ -422,6 +422,11 @@ async function buySelectedCards() {
   const nums = [...state.selectedNums], cost = nums.length * CARD_PRICE;
   if (!nums.length) return toast("መጀመሪያ ካርቴላ ይምረጡ", true);
   if ((state.playWallet + state.mainWallet) < cost) { toast("በቂ ሂሳብ የለም! እባክዎ Deposit ያድርጉ", true); switchTab("wallet"); return; }
+  try {
+    const br = await fetch(RENDER_URL + "/buy-cards", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ nums, prizeAdd: cost * 0.8 }) });
+    const bj = await br.json();
+    if (!bj.ok) return toast("⚠️ ካርቴላው ተይዟል ወይም ዙሩ ተጀምሯል!", true);
+  } catch (e) {}
   const fromPlay = Math.min(state.playWallet, cost);
   state.playWallet -= fromPlay; state.mainWallet -= (cost - fromPlay); state.prize += cost * 0.8;
   nums.forEach(n => state.myCards.push({ num: n, cols: makeCardMatrix(n), marked: ["FREE"] }));
@@ -460,6 +465,11 @@ async function claimBingo(ci) {
   for (let i = 0; i < 5; i++) if ([0,1,2,3,4].every(j => has(i, j)) || [0,1,2,3,4].every(j => has(j, i))) won = true;
   if ([0,1,2,3,4].every(i => has(i, i)) || [0,1,2,3,4].every(i => has(i, 4 - i))) won = true;
   if (!won) return toast("ገና መስመር አልተሞላም!", true);
+  try {
+    const wr = await fetch(RENDER_URL + "/claim-win", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: userName, cardNum: card.num }) });
+    const wj = await wr.json();
+    if (!wj.ok) return toast("ሌላ ተጫዋች ቀድሞ አሸንፏል!", true);
+  } catch (e) {}
   if (callTimer) { clearInterval(callTimer); callTimer = null; }
   roundPhase = "ended";
   const winAmt = state.prize > 0 ? state.prize : (CARD_PRICE * 0.8);
@@ -482,45 +492,58 @@ function renderMasterBoard() {
     const c = document.createElement("div"); c.className = "mb-cell" + (state.calledBalls.includes(i) ? " hit" : ""); c.textContent = i; g.appendChild(c);
   }
 }
+let lastRoundId = 0;
 function startAutoEngine() {
-  setInterval(() => {
-    if (roundPhase === "waiting") {
-      roundSec--;
+  setInterval(async () => {
+    try {
+      const r = await fetch(RENDER_URL + "/game-state");
+      const g = await r.json();
+      if (!g || !g.roundId) return;
+      if (lastRoundId && g.roundId !== lastRoundId) resetRound();
+      lastRoundId = g.roundId;
+      const prevPhase = roundPhase, prevTaken = state.takenNums.length;
+      roundPhase = g.phase; roundSec = g.sec;
+      state.takenNums = g.takenNums || [];
+      state.prize = Number(g.prize || 0);
+      document.getElementById("livePrizeVal").textContent = state.prize.toFixed(2);
+      document.getElementById("ticketPrize").textContent = state.prize.toFixed(2);
+      document.getElementById("takenCount").textContent = "የተያዙ: " + state.takenNums.length;
       const el = document.getElementById("countdownVal");
-      if (el) el.textContent = "00:" + String(Math.max(0, roundSec)).padStart(2, "0");
-      if (roundSec <= 0) {
-        if (state.myCards.length === 0) {
-          roundSec = 45;
-          return;
-        }
-        roundPhase = "playing";
+      if (g.phase === "waiting") {
+        if (el) el.textContent = "00:" + String(Math.max(0, g.sec)).padStart(2, "0");
+        if (prevPhase !== "waiting" || prevTaken !== state.takenNums.length) renderGrid();
+      } else if (g.phase === "playing") {
         if (el) el.textContent = "LIVE";
         document.getElementById("roundStatusPill").textContent = "🔴 ጨዋታው እየተካሄደ ነው";
-        switchTab("ticket");
-        document.getElementById("tvMasterBoard")?.classList.add("open");
-        callTimer = setInterval(drawNextBall, 3000);
+        if (prevPhase === "waiting" && state.myCards.length > 0) {
+          switchTab("ticket");
+          document.getElementById("masterBoard")?.classList.add("open");
+        }
+        const serverBalls = g.calledBalls || [];
+        if (serverBalls.length > state.calledBalls.length) {
+          const newOnes = serverBalls.slice(state.calledBalls.length);
+          state.calledBalls = [...serverBalls];
+          const lastBall = newOnes[newOnes.length - 1];
+          document.getElementById("ballsCount").textContent = state.calledBalls.length + "/75";
+          document.getElementById("currentBall").textContent = getBallLabel(lastBall);
+          document.getElementById("recentBalls").innerHTML = state.calledBalls.slice(-10).reverse().map(b => `<span class="rball">${getBallLabel(b)}</span>`).join("");
+          renderMasterBoard(); speakBall(lastBall);
+          state.myCards.forEach(card => card.cols.forEach(col => col.forEach(v => { if (newOnes.includes(v) && !card.marked.includes(v)) card.marked.push(v); })));
+          renderMyCards();
+          for (let ci = 0; ci < state.myCards.length; ci++) {
+            const card = state.myCards[ci], has = (c, r) => card.marked.includes(card.cols[c][r]);
+            let won = false;
+            for (let i = 0; i < 5; i++) if ([0,1,2,3,4].every(j => has(i, j)) || [0,1,2,3,4].every(j => has(j, i))) won = true;
+            if ([0,1,2,3,4].every(i => has(i, i)) || [0,1,2,3,4].every(i => has(i, 4 - i))) won = true;
+            if (won) { claimBingo(ci); break; }
+          }
+        }
+      } else if (g.phase === "ended" && g.winner) {
+        const winMsg = `🎉 BINGO! አሸናፊ: ${g.winner.name} | ካርቴላ #${g.winner.cardNum} | ${Number(g.winner.amount).toFixed(2)} ETB`;
+        document.getElementById("roundStatusPill").textContent = winMsg;
       }
-    }
+    } catch (e) {}
   }, 1000);
-}
-function drawNextBall() {
-  if (roundPhase !== "playing") return;
-  if (state.calledBalls.length >= 75) { resetRound(); return; }
-  let n; do { n = Math.floor(Math.random() * 75) + 1; } while (state.calledBalls.includes(n));
-  state.calledBalls.push(n);
-  document.getElementById("ballsCount").textContent = state.calledBalls.length + "/75";
-  document.getElementById("currentBall").textContent = getBallLabel(n);
-  document.getElementById("recentBalls").innerHTML = state.calledBalls.slice(-10).reverse().map(b => `<span class="rball">${getBallLabel(b)}</span>`).join("");
-  renderMasterBoard(); speakBall(n);
-  state.myCards.forEach(card => card.cols.forEach(col => col.forEach(v => { if (v === n && !card.marked.includes(n)) card.marked.push(n); })));
-  renderMyCards();
-  for (let ci = 0; ci < state.myCards.length; ci++) {
-    const card = state.myCards[ci], has = (c, r) => card.marked.includes(card.cols[c][r]);
-    let won = false;
-    for (let i = 0; i < 5; i++) if ([0,1,2,3,4].every(j => has(i, j)) || [0,1,2,3,4].every(j => has(j, i))) won = true;
-    if ([0,1,2,3,4].every(i => has(i, i)) || [0,1,2,3,4].every(i => has(i, 4 - i))) won = true;
-    if (won) { claimBingo(ci); break; }
-  }
 }
 function resetRound() {
   clearInterval(callTimer); roundPhase = "waiting"; roundSec = 45;
