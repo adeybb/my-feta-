@@ -512,7 +512,7 @@ function resetRound() {
   renderGrid(); renderMasterBoard(); renderMyCards();
 }
   
-    }async function submitDeposit() {
+    async function submitDeposit() {
   const amount = Number(document.getElementById("depAmount").value || 0), sms = document.getElementById("depSms").value.trim();
   if (!amount || !sms) return toast("መጠን እና SMS ያስገቡ", true);
   toast("እያረጋገጠ ነው...");
