@@ -130,6 +130,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;b
       <div class="user-phone" id="hdrPhone">09xxxxxxxx</div>
     </div>
   </div>
+  <div class="bal-badge"><small>PLAY WALLET</small><b><span id="hdrPlay">0.00</span> ETB</b></div>
   <div class="bal-badge">
     <small>MAIN WALLET</small>
     <b><span id="hdrMain">0.00</span> ETB</b>
@@ -378,6 +379,7 @@ async function initUser() {
 function renderBalances() {
   const m = state.mainWallet.toFixed(2), p = state.playWallet.toFixed(2);
   document.getElementById("hdrMain").textContent = m;
+  if (document.getElementById("hdrPlay")) document.getElementById("hdrPlay").textContent = p;
   document.getElementById("walMain").textContent = m + " ETB";
   document.getElementById("walPlay").textContent = p + " ETB";
   document.getElementById("hdrPhone").textContent = state.phone;
@@ -399,7 +401,7 @@ function renderGrid() {
   document.getElementById("buyCost").textContent = (state.selectedNums.length * CARD_PRICE) + " ETB";
 }
 function toggleNum(n) {
-  if (state.mainWallet < CARD_PRICE) { toast("ለመጫወት መጀመሪያ Deposit ያድርጉ!", true); switchTab("wallet"); return; }
+  if ((state.playWallet + state.mainWallet) < CARD_PRICE) { toast("በቂ ባላንስ የለም! Deposit ያድርጉ", true); switchTab("wallet"); return; }
   const idx = state.selectedNums.indexOf(n);
   if (idx >= 0) state.selectedNums.splice(idx, 1);
   else { if (state.selectedNums.length + state.myCards.length >= 4) return toast("ከ 4 ካርቴላ በላይ መምረጥ አይቻልም", true); state.selectedNums.push(n); }
@@ -419,8 +421,9 @@ async function buySelectedCards() {
   if (roundPhase !== "waiting") return toast("ጨዋታው ተጀምሯል! ለሚቀጥለው ዙር ይጠብቁ", true);
   const nums = [...state.selectedNums], cost = nums.length * CARD_PRICE;
   if (!nums.length) return toast("መጀመሪያ ካርቴላ ይምረጡ", true);
-  if (state.mainWallet < cost) { toast("በቂ ሂሳብ የለም! እባክዎ Deposit ያድርጉ", true); switchTab("wallet"); return; }
-  state.mainWallet -= cost; state.prize += cost * 0.8;
+  if ((state.playWallet + state.mainWallet) < cost) { toast("በቂ ሂሳብ የለም! እባክዎ Deposit ያድርጉ", true); switchTab("wallet"); return; }
+  const fromPlay = Math.min(state.playWallet, cost);
+  state.playWallet -= fromPlay; state.mainWallet -= (cost - fromPlay); state.prize += cost * 0.8;
   nums.forEach(n => state.myCards.push({ num: n, cols: makeCardMatrix(n), marked: ["FREE"] }));
   state.selectedNums = [];
   document.getElementById("livePrizeVal").textContent = state.prize.toFixed(2);
@@ -428,7 +431,7 @@ async function buySelectedCards() {
   renderBalances(); renderGrid(); renderMyCards(); toast("ካርቴላዎ ተገዝቷል!"); switchTab("ticket");
   try {
     if (state.walletId) {
-      await sbFetch("wallets?id=eq." + state.walletId, { method: "PATCH", body: JSON.stringify({ balance: state.mainWallet }) });
+      await sbfetch("wallets?id=eq." + state.walletId, { method: "PATCH", body: JSON.stringify({ balance: state.mainWallet, play_balance: state.playWallet }) });
       await sbFetch("transactions", { method: "POST", body: JSON.stringify({ wallet_id: state.walletId, tx_type: "bet", amount: cost, detail: "Cartelas: " + nums.join(",") }) });
     }
   } catch (e) {}
