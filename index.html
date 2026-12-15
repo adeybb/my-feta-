@@ -333,6 +333,15 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;b
   <button class="nav-btn" id="nav-rank" onclick="switchTab('rank')"><span class="ico">🏆</span><span>Rank</span></button>
   <button class="nav-btn" id="nav-profile" onclick="switchTab('profile')"><span class="ico">👤</span><span>Profile</span></button>
 </nav>
+  <div class="modal-bg" id="registerModal">
+  <div class="modal">
+    <h3>📱 ምዝገባ (Register)</h3>
+    <p style="font-size:12px;color:#c4b5fd;margin-bottom:10px;">ለመቀጠል እባክዎ ስምዎን እና ትክክለኛ የቴሌብር/ስልክ ቁጥርዎን ያስገቡ፦</p>
+    <div class="field"><label>ሙሉ ስም</label><input id="regName" type="text" placeholder="ለምሳሌ፡ አበበ ከበደ" /></div>
+    <div class="field"><label>ስልክ ቁጥር</label><input id="regPhone" type="tel" placeholder="09xxxxxxxx" /></div>
+    <button class="btn btn-gold" style="width:100%;" onclick="submitRegister()">✅ መዝግብና ቀጥል</button>
+  </div>
+</div>
   <div class="modal-bg" id="depositModal">
   <div class="modal">
     
@@ -523,6 +532,7 @@ async function initUser() {
       if (created && created[0]) state.walletId = created[0].id;
     }
     renderBalances(); loadTransactions();
+    if (!state.phone || state.phone === "09xxxxxxxx") openModal("registerModal");
     if (state.walletId) {
   const ping = () => sbFetch("wallets?id=eq." + state.walletId, { method: "PATCH", body: JSON.stringify({ last_seen: new Date().toISOString() }) }).catch(() => {});
   ping();
@@ -851,6 +861,30 @@ renderGrid(); renderMasterBoard(); initUser(); checkOwnerMenu(); startAutoEngine
 
   btn.innerText = "✓ ተቀድቷል";
   setTimeout(() => { btn.innerText = "ኮፒ"; }, 2000);
+}
+  async function submitRegister() {
+  const name = document.getElementById("regName").value.trim();
+  const phone = document.getElementById("regPhone").value.trim().replace(/\s+/g, "");
+  if (name.length < 2) return toast("እባክዎ ትክክለኛ ስም ያስገቡ", true);
+  if (!/^(09|07|\+?251)\d{8,9}$/.test(phone)) return toast("እባክዎ ትክክለኛ ስልክ ቁጥር ያስገቡ (09...)", true);
+  try {
+    toast("እየተመዘገበ ነው...");
+    if (state.walletId) {
+      await sbFetch("wallets?id=eq." + state.walletId, {
+        method: "PATCH",
+        body: JSON.stringify({ full_name: name, phone: phone })
+      });
+    }
+    userName = name;
+    state.phone = phone;
+    ["hdrName", "profName"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = name; });
+    ["hdrAvatar", "profAvatar"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = name[0].toUpperCase(); });
+    ["hdrPhone", "profPhone"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = phone; });
+    closeModal("registerModal");
+    toast("✅ በተሳካ ሁኔታ ተመዝግበዋል!");
+  } catch (e) {
+    toast("ስህተት ተፈጥሯል፣ ድጋሚ ይሞክሩ", true);
+  }
 }
 </script>
 </body>
