@@ -333,8 +333,15 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;b
 </nav>
   <div class="modal-bg" id="depositModal">
   <div class="modal">
-    <h3>💰 ዲፖዚት (Telebirr)</h3>
-    <p style="font-size:12px;color:#c4b5fd;margin-bottom:10px">ወደ <b>0945212390 (Feta Bingo)</b> ብር ከላኩ በኋላ የTelebirr SMS መልዕክቱን እዚህ Paste ያድርጉ፦</p>
+    const DEPOSIT_ACCOUNTS = {
+  <h3>💰 ዲፖዚት (Telebirr)</h3>
+    <div style="display:flex; align-items:center; justify-content:space-between; background:#1b1230; padding:10px 12px; border-radius:10px; margin-bottom:10px;">
+      <div>
+        <div style="font-size:12px; color:#c4b5fd;">Telebirr (Feta Bingo)</div>
+        <div id="depAccNumber" style="font-size:16px; font-weight:bold; color:#fbbf24; user-select:text; -webkit-user-select:text;">0945212390</div>
+      </div>
+      <button type="button" id="copyAccBtn" class="btn btn-gold" onclick="copyDepositNumber()" style="padding:6px 12px; font-size:12px;">ኮፒ</button>
+    </div>
     <div class="field"><label>መጠን (ETB)</label><input id="depAmount" type="number" min="10" placeholder="100" /></div>
     <div class="field"><label>Telebirr SMS ወይም Transaction ID</label><textarea id="depSms" rows="3" placeholder="የTelebirr SMS እዚህ ያስገቡ..."></textarea></div>
     <div style="display:flex;gap:8px;justify-content:flex-end">
@@ -790,6 +797,24 @@ async function loadRanks() {
 function copyRef() { navigator.clipboard.writeText(document.getElementById("refLinkText").textContent); toast("ሊንኩ ኮፒ ተደርጓል!"); }
 function openSupport() { if (tg && tg.openTelegramLink) tg.openTelegramLink(SUPPORT_URL); else window.open(SUPPORT_URL, "_blank"); }
 renderGrid(); renderMasterBoard(); initUser(); checkOwnerMenu(); startAutoEngine();
+  function copyDepositNumber() {
+  const num = document.getElementById("depAccNumber").innerText.trim();
+  const btn = document.getElementById("copyAccBtn");
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(num);
+  } else {
+    const el = document.createElement("textarea");
+    el.value = num;
+    document.body.appendChild(el);
+    el.select();
+    document.execCommand("copy");
+    document.body.removeChild(el);
+  }
+
+  btn.innerText = "✓ ተቀድቷል";
+  setTimeout(() => { btn.innerText = "ኮፒ"; }, 2000);
+}
 </script>
 </body>
   <div id="derashOrb">
