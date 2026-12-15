@@ -507,7 +507,12 @@ async function initUser() {
       if (created && created[0]) state.walletId = created[0].id;
     }
     renderBalances(); loadTransactions();
-  } catch (e) { console.error(e); toast("ERR: " + (e.message || e), true); }
+  } catch (e) {
+  console.error(e);
+  toast("ERR: " + (e.message || e), true);
+  const g = document.getElementById("cartelaGrid");
+  if (g) g.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:24px 12px;color:#fca5a5;"><div style="margin-bottom:10px;">⚠️ ግንኙነት ተቋርጧል (ከሰርቨሩ ጋር መገናኘት አልተቻለም)</div><button class="btn btn-gold" onclick="initUser(); renderGrid();">🔄 ድጋሚ ሞክር</button></div>';
+}
 }
 function renderBalances() {
   const m = state.mainWallet.toFixed(2), p = state.playWallet.toFixed(2);
@@ -752,7 +757,7 @@ function resetRound() {
     if (res.ok && j.ok !== false) { toast("✅ ዲፖዚት ጸድቋል!"); closeModal("depositModal"); initUser(); return; }
   } catch (e) {}
   await sbFetch("deposit_requests", { method: "POST", body: JSON.stringify({ username: userName, method: "Telebirr", amount, tx_ref: sms, status: "pending" }) });
-  toast("ጥያቄዎ ለ Admin ተልኳል!"); closeModal("depositModal");
+  toast("⏳ ጥያቄዎ በመጠባበቅ ላይ (Pending) ነው!"); closeModal("depositModal"); loadTransactions();
 }
 async function submitWithdraw() {
   const method = document.getElementById("withMethod").value, account = document.getElementById("withAcc").value.trim(), amount = Number(document.getElementById("withAmt").value);
@@ -774,9 +779,15 @@ async function loadTransactions() {
   const list = document.getElementById("walletHistoryList");
   if (!state.walletId) return;
   try {
-    const rows = await sbFetch("transactions?wallet_id=eq." + state.walletId + "&order=created_at.desc&limit=20");
-    if (!rows || !rows.length) { list.innerHTML = `<p style="color:#c4b5fd;text-align:center;">ታሪክ የለም</p>`; return; }
-    list.innerHTML = rows.map(tx => {
+    const [rows, pendingDeps] = await Promise.all([
+    sbFetch("transactions?wallet_id=eq." + state.walletId + "&order=created_at.desc&limit=20"),
+    sbFetch("deposit_requests?username=eq." + encodeURIComponent(userName) + "&status=eq.pending&order=created_at.desc&limit=5").catch(() => [])
+  ]);
+  const pendHtml = (pendingDeps || []).map(d =>
+    `<div class="tx-item"><div><div class="tx-title">DEPOSIT (Pending)</div><div class="tx-status" style="color:#fbbf24;">⏳ በመጠባበቅ ላይ</div></div><div class="tx-amt" style="color:#fbbf24;">+${Number(d.amount || 0).toFixed(2)} ETB</div></div>`
+  ).join("");
+  if ((!rows || !rows.length) && !pendHtml) { list.innerHTML = `<p style="color:#c4b5fd;text-align:center;">ታሪክ የለም</p>`; return; }
+  list.innerHTML = pendHtml + (rows || []).map(tx => {
       const isNeg = tx.tx_type === "withdraw" || tx.tx_type === "bet";
       return `<div class="tx-item ${isNeg ? 'neg' : ''}"><div><div class="tx-title">${(tx.tx_type || "TX").toUpperCase()}</div><div class="tx-status">${tx.detail || ""}</div></div><div class="tx-amt ${isNeg ? 'neg' : 'pos'}">${isNeg ? '-' : '+'}${Number(tx.amount || 0).toFixed(2)} ETB</div></div>`;
     }).join("");
