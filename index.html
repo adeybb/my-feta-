@@ -825,6 +825,10 @@ async function loadRanks() {
       return `<div class="pod-card ${cls}"><div class="pod-badge">${pos}</div><div class="pod-name">${u.full_name || u.username || "Player"}</div><div class="pod-cards">${Number(u.balance || 0).toFixed(0)} ETB</div></div>`;
     }).join("");
     document.getElementById("rankList").innerHTML = rows.slice(3).map((u, i) => `<div class="rank-row"><div class="rank-left"><div class="rank-num">${i + 4}</div><div>${u.full_name || u.username || "Player"}</div></div><b style="color:#fde047;">${Number(u.balance || 0).toFixed(0)} ETB</b></div>`).join("");
+    const myIdx = rows.findIndex(r => r.id === state.walletId || r.user_id === userId);
+    const mrn = document.getElementById("myRankNum"), mrc = document.getElementById("myRankCards");
+    if (mrn) mrn.textContent = myIdx >= 0 ? "#" + (myIdx + 1) : "#10+";
+    if (mrc) mrc.textContent = Math.round(state.mainWallet || 0) + " ETB";
   } catch (e) {}
 }
 function copyRef() { navigator.clipboard.writeText(document.getElementById("refLinkText").textContent); toast("ሊንኩ ኮፒ ተደርጓል!"); }
