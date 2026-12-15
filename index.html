@@ -216,6 +216,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;b
 <div id="toast" class="toast"></div>
 <header class="topbar">
   <button id="ownerMenuBtn" onclick="window.location.href='admin.html'" style="display:none;background:#241242;color:#fde047;border:1px solid #fbbf24;border-radius:10px;padding:6px 10px;font-size:16px;font-weight:900;cursor:pointer;flex-shrink:0">☰</button>
+  <span id="ownerLiveBadge" style="display:none;background:#14532d;color:#4ade80;border:1px solid #22c55e;border-radius:8px;padding:4px 8px;font-size:11px;font-weight:bold;">👥 <span id="ownerLiveCount">0</span></span>
   <div class="user-chip">
     <div class="avatar" id="hdrAvatar">F</div>
     <div class="user-meta">
@@ -486,7 +487,22 @@ async function sbFetch(path, opts = {}) {
   const txt = await res.text();
   return txt ? JSON.parse(txt) : null;
 }
-function checkOwnerMenu() { if (userId === OWNER_ID) { const b = document.getElementById("ownerMenuBtn"); if (b) b.style.display = "block"; } }
+function checkOwnerMenu() {
+  if (userId === OWNER_ID) {
+    const b = document.getElementById("ownerMenuBtn"); if (b) b.style.display = "block";
+    const ob = document.getElementById("ownerLiveBadge"); if (ob) ob.style.display = "inline-block";
+    updateOwnerLive();
+    setInterval(updateOwnerLive, 15000);
+  }
+}
+async function updateOwnerLive() {
+  try {
+    const since = new Date(Date.now() - 90000).toISOString();
+    const rows = await sbFetch("wallets?last_seen=gte." + encodeURIComponent(since) + "&select=id");
+    const el = document.getElementById("ownerLiveCount");
+    if (el && Array.isArray(rows)) el.textContent = rows.length;
+  } catch (e) {}
+}
 async function initUser() {
   checkOwnerMenu();
   document.getElementById("hdrName").textContent = userName;
@@ -507,6 +523,11 @@ async function initUser() {
       if (created && created[0]) state.walletId = created[0].id;
     }
     renderBalances(); loadTransactions();
+    if (state.walletId) {
+  const ping = () => sbFetch("wallets?id=eq." + state.walletId, { method: "PATCH", body: JSON.stringify({ last_seen: new Date().toISOString() }) }).catch(() => {});
+  ping();
+  setInterval(ping, 30000);
+}
   } catch (e) {
   console.error(e);
   toast("ERR: " + (e.message || e), true);
