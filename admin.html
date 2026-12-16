@@ -112,7 +112,7 @@
 
     const sb = supabase.createClient(SB_URL, SB_KEY);
 
-    let allWallets = [], wMap = {}, adminPct = Number(localStorage.getItem("adminPct")) || 70;
+    let  = [], wMap = {}, adminPct = Number(localStorage.getItem("adminPct")) || 70;
     document.getElementById("adminPctInput").value = adminPct;
 
     function toggleDrawer() {
@@ -137,7 +137,7 @@
 
     function renderUsers() {
       const q = (document.getElementById("userSearch").value || "").toLowerCase();
-      const list = allWallets.filter(w => [w.username, w.full_name, w.phone, w.id].join(" ").toLowerCase().includes(q));
+      const list = allwallets.filter(w => [w.username, w.full_name, w.phone, w.id].join(" ").toLowerCase().includes(q));
       document.getElementById("usersList").innerHTML = list.map(w => `
         <div class="card" style="padding:12px;margin-bottom:10px;border:1px solid #2d2640;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #2d2640;">
@@ -180,7 +180,7 @@
     }
 
     async function editUser(uid) {
-  const u = allWallets.find(x => String(x.id) === String(uid));
+  const u = allwallets.find(x => String(x.id) === String(uid));
   if (!u) return;
   const newBal = prompt("Main Wallet (ETB):", u.balance || 0);
   if (newBal === null) return;
@@ -219,7 +219,7 @@
     async function actDep(id, user, amt, ok) {
       await sb.from("deposit_requests").update({ status: ok ? "approved" : "rejected" }).eq("id", id);
       if (ok) {
-        const w = allWallets.find(x => x.username === user);
+        const w = allwallets.find(x => x.username === user);
         if (w) {
           await sb.from("wallets").update({ balance: Number(w.balance) + Number(amt), total_deposited: Number(w.total_deposited || 0) + Number(amt) }).eq("id", w.id);
           await sb.from("transactions").insert({ wallet_id: w.id, tx_type: "deposit", amount: Number(amt), detail: "Admin Approved" });
@@ -247,7 +247,7 @@ async function actWithdraw(id, wid, amt, ok, btn) {
     return alert("❌ Error: " + error.message);
   }
   if (!ok) {
-    const w = allWallets.find(x => String(x.id) === String(wid));
+    const w = allwallets.find(x => String(x.id) === String(wid));
     if (w) await sb.from("wallets").update({ balance: Number(w.balance || 0) + Number(amt) }).eq("id", w.id);
   }
   const rowEl = document.getElementById("wrow-" + id);
@@ -255,7 +255,7 @@ async function actWithdraw(id, wid, amt, ok, btn) {
   loadAll();
 }
 function showWUser(wid) {
-  const u = allWallets.find(x => String(x.id) === String(wid)) || {};
+  const u = allwallets.find(x => String(x.id) === String(wid)) || {};
   alert(`👤 ${u.full_name || u.username || "User"}\n📞 Phone: ${u.phone || "-"}\n💰 Main: ${Number(u.balance || 0).toFixed(2)} ETB\n🎮 Play: ${Number(u.play_balance || 0).toFixed(2)} ETB`);
 }
 function filterWithdraws(q) {
@@ -279,8 +279,8 @@ function filterWithdraws(q) {
         document.getElementById("usersList").innerHTML = `<div class="card" style="color:#f87171;">DB Error: ${msg}</div>`;
         return;
       }
-      allWallets = wallets || [];
-      wMap = Object.fromEntries(allWallets.map(w => [w.id, w]));
+      allwallets = wallets || [];
+      wMap = Object.fromEntries(allwallets.map(w => [w.id, w]));
 
       let dep = 0, withd = 0, bet = 0, win = 0;
     let todayDep = 0, todayWithd = 0, todayBet = 0, todayWin = 0;
@@ -325,7 +325,7 @@ function filterWithdraws(q) {
 
      const wTxs = (txs || []).filter(t => (t.tx_type === "withdraw" || t.tx_type === "bingo_withdraw") && !/^\[(APPROVED|REJECTED)\]/i.test(t.detail || ""));
 const wTotal = wTxs.reduce((s, t) => s + Number(t.amount || 0), 0);
-const birrBal = (allWallets || []).reduce((s, w) => s + Number(w.balance || 0), 0);
+const birrBal = (allwallets || []).reduce((s, w) => s + Number(w.balance || 0), 0);
 const gStat = (r.status || "WAITING").toUpperCase();
 const wHead = `
 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
