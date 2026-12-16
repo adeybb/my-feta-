@@ -283,29 +283,34 @@ function filterWithdraws(q) {
       wMap = Object.fromEntries(allWallets.map(w => [w.id, w]));
 
       let dep = 0, withd = 0, bet = 0, win = 0;
-      const days = {};
-      (txs || []).forEach(t => {
-        const d = (t.created_at || "").slice(0, 10), a = Number(t.amount || 0);
-        if (!days[d]) days[d] = { dep: 0, withd: 0 };
-        if (t.tx_type === "deposit") days[d].dep += a;
-        if (t.tx_type === "withdraw" || t.tx_type === "bingo_withdraw") days[d].withd += a;
-        if (t.tx_type === "deposit") dep += a;
-        else if (t.tx_type === "withdraw" || t.tx_type === "bingo_withdraw") withd += a;
-        else if (t.tx_type === "bet" || t.tx_type === "bingo_bet") bet += a;
-        else if (t.tx_type === "win" || t.tx_type === "bingo_win") win += a;
-      });
+    let todayDep = 0, todayWithd = 0, todayBet = 0, todayWin = 0;
+    const days = {};
+    (txs || []).forEach(t => {
+      const d = (t.created_at || "").slice(0, 10), a = Number(t.amount || 0), tp = (t.tx_type || "").toLowerCase();
+      if (!days[d]) days[d] = { dep: 0, withd: 0 };
+      if (tp.includes("deposit")) { days[d].dep += a; dep += a; if (d === today) todayDep += a; }
+      else if (tp === "withdraw" || tp === "bingo_withdraw") { days[d].withd += a; withd += a; if (d === today) todayWithd += a; }
+      else if (tp === "bet" || tp === "bingo_bet") { bet += a; if (d === today) todayBet += a; }
+      else if (tp === "win" || tp === "bingo_win") { win += a; if (d === today) todayWin += a; }
+    });
+    const reqDepAll = (deps || []).filter(x => x.status === "approved").reduce((s, x) => s + Number(x.amount || 0), 0);
+    const reqDepToday = (deps || []).filter(x => x.status === "approved" && (x.created_at || "").slice(0, 10) === today).reduce((s, x) => s + Number(x.amount || 0), 0);
+    const wallDepAll = allwallets.reduce((s, w) => s + Number(w.total_deposited || 0), 0);
+    const totalDep = Math.max(dep, reqDepAll, wallDepAll);
+    todayDep = Math.max(todayDep, reqDepToday);
 
-      const r = (rounds && rounds[0]) || {};
-      const taken = r.taken_cards || [];
-      const net = Math.max(0, bet - win);
-      document.getElementById("aJackpot").textContent = `${Number(r.prize_pool || 0).toFixed(2)} ETB`;
-      document.getElementById("aPlayers").textContent = `${taken.length} / 100`;
-      document.getElementById("aProfit").textContent = `${net.toFixed(2)} ETB`;
-      document.getElementById("aProfitSub").textContent = `Admin: ${(net * adminPct / 100).toFixed(0)} | Partner: ${(net * (100 - adminPct) / 100).toFixed(0)}`;
-      document.getElementById("aStatus").textContent = (r.status || "WAITING").toUpperCase();
-      document.getElementById("aUsers").textContent = allWallets.length;
-      document.getElementById("aDep").textContent = `${dep.toFixed(2)} ETB`;
-      document.getElementById("aWith").textContent = `${withd.toFixed(2)} ETB`;
+    const r = (rounds && rounds[0]) || {};
+    const taken = r.taken_cards || [];
+    const todayNet = todayBet - todayWin;
+    const totalNet = bet - win;
+    document.getElementById("aJackpot").textContent = `${Number(r.prize_pool || 0).toFixed(2)} ETB`;
+    document.getElementById("aPlayers").textContent = `${taken.length} / 100`;
+    document.getElementById("aProfit").textContent = `${todayNet.toFixed(2)} ETB`;
+    document.getElementById("aProfitSub").textContent = `Total Net: ${totalNet.toFixed(2)} ETB | Cash: ${(totalDep - withd).toFixed(2)} ETB`;
+    document.getElementById("aStatus").textContent = (r.status || "WAITING").toUpperCase();
+    document.getElementById("aUsers").textContent = allwallets.length;
+    document.getElementById("aDep").textContent = `${todayDep.toFixed(2)} ETB (Total: ${totalDep.toFixed(2)})`;
+    document.getElementById("aWith").textContent = `${todayWithd.toFixed(2)} ETB (Total: ${withd.toFixed(2)})`;
 
       const pDeps = (deps || []).filter(d => d.status === "pending");
       document.getElementById("sec-pendingDep").innerHTML = pDeps.map(d => `
