@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>FETA BINGO • ፈታ ቢንጎ</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#0d0718;--card:#180f2e;--card2:#231642;--border:#3b2566;--text:#faf5ff;--muted:#c4b5fd;--gold:#fbbf24;--gold2:#fde047;--purple:#9333ea;--pink:#e879f9;--green:#10b981;--red:#f43f5e;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:radial-gradient(circle at top,#3b0764 0%,var(--bg) 60%);color:var(--text);min-height:100vh;padding-bottom:84px;overflow-x:hidden;}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 8px;gap:8px;}
+.user-chip{display:flex;align-items:center;gap:10px;min-width:0;flex:1;}
+.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--gold));display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;flex-shrink:0;border:2px solid rgba(251,191,36,0.65);color:#fff;}
+.user-meta{min-width:0;}
+.user-name{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.user-phone{font-size:11px;color:var(--muted);}
+.bal-badge{background:linear-gradient(135deg,#241242,#160c2b);border:1px solid var(--gold);border-radius:12px;padding:6px 12px;text-align:right;flex-shrink:0;}
+.bal-badge small{display:block;font-size:9px;color:var(--gold2);font-weight:800;letter-spacing:0.6px;}
+.bal-badge b{font-size:14px;color:#fff;}
+.page{display:none;padding:6px 14px 20px;}
+.page.active{display:block;}
+.brand-bar{display:flex;align-items:center;justify-content:space-between;margin:2px 0 12px;}
+.brand-logo{display:flex;align-items:center;gap:8px;}
+.brand-logo h1{font-size:22px;font-weight:900;background:linear-gradient(90deg,#fde047,#ffffff,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.lang-toggle{display:flex;background:#160c2b;border:1px solid var(--gold);border-radius:8px;overflow:hidden;}
+.lang-toggle button{background:transparent;color:var(--muted);border:none;padding:5px 10px;font-size:11px;font-weight:800;cursor:pointer;}
+.lang-toggle button.active{background:linear-gradient(135deg,var(--purple),#7e22ce);color:var(--gold2);}
+.hero-card{background:linear-gradient(135deg,#2b0f54 0%,#160c2b 100%);border:1px solid var(--gold);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 8px 24px rgba(147,51,234,0.25);}
+.hero-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.hero-pill{background:rgba(16,185,129,0.18);border:1px solid #10b981;color:#6ee7b7;font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;}
+.hero-main{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;}
+.hero-box{background:rgba(13,7,24,0.65);border:1px solid var(--border);border-radius:12px;padding:10px 8px;}
+.hero-box small{display:block;font-size:11px;color:var(--muted);margin-bottom:4px;}
+.hero-box b{font-size:18px;font-weight:900;color:var(--gold2);}
+.quick-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
+.qbtn{border:none;border-radius:12px;padding:10px;font-size:13px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;}
+.qbtn-gold{background:linear-gradient(135deg,#f59e0b,#d97706);color:#0d0718;}
+.qbtn-purp{background:var(--card2);border:1px solid var(--purple);color:#f3e8ff;}
+.picker-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.picker-head h3{font-size:14px;font-weight:800;color:var(--gold2);}
+.count-pill{background:rgba(251,191,36,0.15);border:1px solid var(--gold);color:var(--gold2);font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;}
+.cartela-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;}
+.cnum{aspect-ratio:1;background:var(--card);border:1px solid var(--border);border-radius:9px;color:#e9d5ff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:0.15s;}
+.cnum.taken{background:#050309;color:#4c1d95;border-color:#1a0d30;opacity:0.45;text-decoration:line-through;cursor:not-allowed;pointer-events:auto;}
+.cnum.selected{background:linear-gradient(135deg,var(--purple),#c026d3);color:var(--gold2);border-color:var(--gold);box-shadow:0 0 12px rgba(251,191,36,0.45);}
+.cnum.mine{background:linear-gradient(135deg,#f59e0b,#d97706);color:#0d0718;border-color:var(--gold2);}
+.buy-bar{position:fixed;left:12px;right:12px;bottom:72px;margin-top:0;background:linear-gradient(180deg,#1a0f33 0%,#120826 100%);border:1px solid var(--gold);border-radius:16px 16px 6px 6px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;z-index:8;transform:translateY(calc(100% + 76px));opacity:0;pointer-events:none;transition:transform .28s cubic-bezier(.22,1,.36,1),opacity .22s ease;box-shadow:0 -4px 20px rgba(0,0,0,0.65);}
+.buy-bar.show{transform:translateY(0);opacity:1;pointer-events:auto;}
+.buy-top{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.preview-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+.mini-card{background:#fff;color:#0f172a;border-radius:8px;padding:4px;text-align:center;}
+.mini-card-num{font-size:10px;font-weight:900;color:#4c1d95;margin-bottom:2px;}
+.mini-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1.5px;}
+.mini-hdr{font-size:8px;font-weight:900;color:#fff;padding:2px 0;border-radius:2px;}
+.mini-cell{font-size:8px;font-weight:800;background:#f1f5f9;color:#0f172a;padding:2px 0;border-radius:2px;}
+.mini-cell.free{background:#fef08a;color:#9333ea;}
+.ticket-top{display:flex;align-items:center;justify-content:space-between;margin:6px 0 10px;}
+.ticket-top h2{color:var(--gold2);font-size:18px;font-weight:900;}
+.ball-area{display:grid;grid-template-columns:78px 1fr;gap:10px;align-items:center;margin-bottom:12px;}
+.big-ball{width:76px;height:76px;border-radius:16px;border:1px solid var(--gold);background:var(--card);display:flex;align-items:center;justify-content:center;}
+.big-ball-inner{width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fef08a,#f59e0b);border:3px solid var(--purple);color:#0d0718;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;}
+.recent-balls{min-height:76px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:8px 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+.rball{background:#2e1065;color:var(--gold2);border:1px solid #7e22ce;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:800;}
+.master-btn{width:100%;background:var(--card);border:1px solid var(--gold);color:var(--gold2);padding:10px 14px;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer;margin-bottom:12px;}
+.master-board{display:none;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:12px;}
+.master-board.open{display:block;}
+.mb-grid{display:grid;grid-template-columns:repeat(15,1fr);gap:3px;}
+.mb-cell{aspect-ratio:1;background:#0d0718;color:#7c3aed;font-size:9px;font-weight:700;border-radius:4px;display:flex;align-items:center;justify-content:center;}
+.mb-cell.hit{background:linear-gradient(135deg,var(--purple),var(--gold));color:#fff;}
+#myCardsContainer{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
+.pcard{background:#ffffff;color:#0f172a;border:2px solid var(--gold);border-radius:12px;padding:7px;margin-bottom:0;box-shadow:0 4px 14px rgba(0,0,0,0.35);}
+.pcard-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font-size:11px;font-weight:900;color:#3b0764;}
+.b-cols{display:grid;grid-template-columns:repeat(5,1fr);gap:2.5px;text-align:center;}
+.b-hdr{font-weight:900;font-size:11px;color:#fff;padding:4px 0;border-radius:4px;}
+.b-hdr.c0{background:#2563eb;}.b-hdr.c1{background:#0284c7;}.b-hdr.c2{background:#9333ea;}.b-hdr.c3{background:#16a34a;}.b-hdr.c4{background:#ea580c;}
+.b-cell{aspect-ratio:1;background:#f1f5f9;color:#0f172a;border:1px solid #e2e8f0;border-radius:4px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:11px;cursor:pointer;}
+.b-cell.free{background:#0f172a;color:#38bdf8;font-size:12px;}
+.b-cell.marked{background:linear-gradient(135deg,#9333ea,#c026d3);color:#fde047;border-color:#fbbf24;}
+.wallet-box{background:linear-gradient(135deg,#241242,#140a26);border:1px solid var(--gold);border-radius:16px;padding:18px 14px;text-align:center;margin:10px 0 18px;}
+.wallet-box .row{font-size:16px;margin-bottom:6px;}
+.wallet-box .row b{color:var(--gold2);}
+.wallet-box .sub{font-size:13px;color:var(--muted);margin-bottom:16px;}
+.wallet-box .sub b{color:var(--pink);}
+.w-btns{display:flex;gap:10px;justify-content:center;}
+.btn{border:none;border-radius:12px;padding:11px 18px;font-weight:800;font-size:14px;cursor:pointer;color:#fff;}
+.btn-green{background:linear-gradient(135deg,#10b981,#059669);}
+.btn-gold{background:linear-gradient(135deg,#f59e0b,#d97706);color:#0d0718;}
+.btn-red{background:linear-gradient(135deg,#f43f5e,#e11d48);}
+.btn-dark{background:var(--card2);border:1px solid var(--border);}
+.tx-item{background:var(--card);border-left:3px solid var(--gold);border-radius:10px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;}
+.tx-item.neg{border-left-color:var(--red);}
+.tx-title{font-size:12px;font-weight:800;}
+.tx-status{font-size:11px;color:#6ee7b7;margin-top:3px;}
+.tx-date{font-size:10px;color:var(--muted);margin-top:3px;}
+.tx-amt{font-size:14px;font-weight:900;color:var(--gold2);}
+.tx-item.neg .tx-amt{color:#fb7185;}
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:8px;align-items:end;margin:18px 0 14px;}
+.pod-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:26px 6px 12px;text-align:center;position:relative;}
+.pod-card.first{border-color:var(--gold);padding-top:34px;box-shadow:0 0 22px rgba(251,191,36,0.2);}
+.pod-card.third{border-color:#b45309;}
+.pod-badge{position:absolute;top:-16px;left:50%;transform:translateX(-50%);width:34px;height:34px;border-radius:50%;background:#e2e8f0;color:#0d0718;font-weight:900;display:flex;align-items:center;justify-content:center;}
+.pod-card.first .pod-badge{width:42px;height:42px;top:-21px;background:var(--gold);font-size:18px;}
+.pod-card.third .pod-badge{background:#d97706;color:#fff;}
+.pod-name{font-size:12px;font-weight:800;margin-bottom:6px;}
+.pod-cards{display:inline-block;background:var(--card2);color:var(--gold2);font-size:11px;font-weight:800;padding:3px 8px;border-radius:6px;}
+.rank-row{background:var(--card);border-left:3px solid var(--purple);border-radius:10px;padding:12px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;}
+.rank-left{display:flex;align-items:center;gap:10px;}
+.rank-num{width:28px;height:28px;border-radius:50%;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--gold2);}
+.my-rank-bar{position:sticky;bottom:76px;background:#1a0f33;border:1px solid var(--gold);border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;font-weight:800;}
+.prof-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;text-align:center;margin-bottom:12px;}
+.prof-circle{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--gold));color:#fff;font-size:24px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;}
+.stat-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.stat-box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;text-align:center;}
+.menu-row{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:13px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;cursor:pointer;}
+.menu-row.gold{border-color:var(--gold);color:var(--gold2);}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:70px;background:#0a0514;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);z-index:50;}
+.nav-btn{background:transparent;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:700;cursor:pointer;}
+.nav-btn .ico{font-size:20px;}
+.nav-btn.active{color:var(--gold2);}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(13,7,24,0.88);z-index:950;align-items:center;justify-content:center;padding:16px;}
+.modal-bg.open{display:flex;}
+.modal{width:100%;max-width:400px;background:var(--card);border:1px solid var(--gold);border-radius:16px;padding:18px;}
+.modal h3{margin-bottom:10px;font-size:16px;color:var(--gold2);}
+.field{margin-bottom:10px;}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;}
+.field input,.field select,.field textarea{width:100%;background:#0d0718;border:1px solid var(--border);color:#fff;border-radius:10px;padding:10px;font-size:14px;}
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:var(--purple);border:1px solid var(--gold);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:700;z-index:200;display:none;}
+.toast.show{display:block;}
+  #derashOrb {
+  position: fixed;
+  right: 14px;
+  bottom: 78px;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, #0f2942, #071222 82%);
+  border: 2px solid rgba(56, 189, 248, 0.78);
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.45), inset 0 0 14px rgba(14, 165, 233, 0.25);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  z-index: 900;
+  pointer-events: none;
+  transition: opacity .2s ease, transform .2s ease;
+  animation: orbGlow 2.4s ease-in-out infinite;
+}
+body.modal-open #derashOrb, #winnerOverlay.show ~ #derashOrb {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: scale(.7);
+}
+#derashOrb .orb-live {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9px;
+  font-weight: 800;
+  color: #f87171;
+  letter-spacing: 0.6px;
+}
+#derashOrb .orb-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ef4444;
+  animation: orbBlink 1.1s infinite;
+}
+#derashOrb .orb-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  color: #bae6fd;
+  margin-top: 1px;
+}
+#derashOrb .orb-val {
+  font-size: 16px;
+  font-weight: 900;
+  color: #38bdf8;
+  line-height: 1.1;
+}
+#derashOrb .orb-cur {
+  font-size: 9px;
+  font-weight: 700;
+  color: #7dd3fc;
+}
+@keyframes orbGlow {
+  0%, 100% { box-shadow: 0 0 14px rgba(56, 189, 248, 0.4), inset 0 0 12px rgba(14, 165, 233, 0.22); }
+  50% { box-shadow: 0 0 26px rgba(56, 189, 248, 0.75), inset 0 0 18px rgba(14, 165, 233, 0.38); }
+}
+@keyframes orbBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+#winnerOverlay{position:fixed;inset:0;z-index:10050;background:radial-gradient(circle at top,#1e1b4b 0%,#070b14 75%);display:none;flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center;animation:fadeInWin .3s ease;}
+#winnerOverlay.show{display:flex;}
+@keyframes fadeInWin{from{opacity:0;transform:scale(.96);}to{opacity:1;transform:scale(1);}}
+.win-top-note{font-size:13px;color:#cbd5e1;font-weight:700;margin-bottom:6px;}
+.win-sub{font-size:14px;font-weight:800;color:#e2e8f0;letter-spacing:1.5px;margin-bottom:2px;}
+.win-bingo-title{font-size:42px;font-weight:900;letter-spacing:10px;color:#fff;text-shadow:0 0 24px rgba(255,255,255,.75);margin:0 0 14px;padding-left:10px;}
+.win-card-box{background:#fff;border-radius:18px;padding:10px;width:236px;box-shadow:0 14px 36px rgba(0,0,0,.65);border:3px solid rgba(255,255,255,.25);}
+.win-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;text-align:center;}
+.win-hdr{font-weight:900;font-size:12px;color:#fff;padding:5px 0;border-radius:5px;}
+.win-hdr.c0{background:#2563eb;}.win-hdr.c1{background:#0284c7;}.win-hdr.c2{background:#9333ea;}.win-hdr.c3{background:#16a34a;}.win-hdr.c4{background:#ea580c;}
+.win-cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#0f172a;border-radius:6px;background:#f8fafc;border:1px solid #e2e8f0;}
+.win-cell.hit{background:#16a34a;color:#fff;border-radius:50%;border-color:#15803d;box-shadow:0 0 8px rgba(22,163,74,.55);}
+.win-cell.free{background:#e0f2fe;color:#0284c7;font-size:16px;}
+.win-name{font-size:26px;font-weight:900;color:#fff;margin:14px 0 4px;text-shadow:0 2px 10px rgba(0,0,0,.5);}
+.win-phone{font-size:15px;font-weight:700;color:#cbd5e1;margin-bottom:4px;}
+.win-cartela{font-size:16px;font-weight:800;color:#e2e8f0;margin-bottom:14px;}
+.win-cartela b{color:#38bdf8;font-size:19px;}
+.win-prize-box{border:1.5px solid #fbbf24;background:rgba(251,191,36,.08);border-radius:14px;padding:10px 28px;min-width:210px;}
+.win-prize-lbl{font-size:11px;font-weight:800;color:#e2e8f0;letter-spacing:.8px;margin-bottom:3px;}
+.win-prize-val{font-size:28px;font-weight:900;color:#fff;}
+
+
+#pauseOverlay{display:none;position:fixed;inset:0;z-index:9900;background:rgba(13,7,24,0.94);flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;}
+#pauseOverlay.show{display:flex;}
+
+</style>
+</head>
+<body>
+<div id="toast" class="toast"></div>
+<header class="topbar">
+  <button id="ownerMenuBtn" onclick="window.location.href='admin.html'" style="display:none;background:#241242;color:#fde047;border:1px solid #fbbf24;border-radius:10px;padding:6px 10px;font-size:16px;font-weight:900;cursor:pointer;flex-shrink:0">☰</button>
+  <div class="user-chip">
+    <div class="avatar" id="hdrAvatar">F</div>
+    <div class="user-meta">
+      <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+        <div class="user-name" id="hdrName" onclick="editDisplayName()" style="cursor:pointer" title="ስም ለመቀየር ይንኩ">Feta Player</div>
+        <span id="onlineBadge" style="display:none;font-size:10px;font-weight:800;color:#4ade80;background:rgba(34,197,94,0.14);border:1px solid rgba(74,222,128,0.35);padding:1px 6px;border-radius:999px;white-space:nowrap;">🟢 <span id="onlineCountVal">1</span></span>
+      </div>
+      <div class="user-phone" id="hdrPhone">09xxxxxxxx</div>
+    </div>
+  </div>
+  <div class="bal-badge"><small>PLAY WALLET</small><b><span id="hdrPlay">0.00</span> ETB</b></div>
+  <div class="bal-badge">
+    <small>MAIN WALLET</small>
+    <b><span id="hdrMain">0.00</span> ETB</b>
+  </div>
+</header>
+<section id="page-home" class="page active">
+  <div class="brand-bar">
+    <div class="brand-logo"><span>👑</span><h1>ፈታ ቢንጎ • FETA</h1></div>
+    <div class="lang-toggle">
+      <button id="btnAM" class="active" onclick="setLang('am')">AM</button>
+      <button id="btnEN" onclick="setLang('en')">EN</button>
+    </div>
+  </div>
+  <div class="hero-card">
+    <div class="hero-top">
+      <span class="hero-pill" id="roundStatusPill" data-am="🟢 ካርቴላ መምረጥ ይቻላል" data-en="🟢 Open for Cards">🟢 ካርቴላ መምረጥ ይቻላል</span>
+      <span style="font-size:11px;color:#fde047;font-weight:800" id="takenCount">የተያዙ: 0</span>
+    </div>
+    <div class="hero-main">
+      <div class="hero-box"><small data-am="የመጀመሪያ ሰዓት" data-en="Starting In">የመጀመሪያ ሰዓት</small><b id="countdownVal">00:45</b></div>
+      <div class="hero-box"><small data-am="የዙሩ ደራሽ" data-en="Round Prize">የዙሩ ደራሽ</small><b><span id="livePrizeVal">0.00</span> <span style="font-size:10px">ETB</span></b></div>
+      <div class="hero-box" style="border-color:rgba(251,191,36,0.45);"><small data-am="የደራሽ ቦነስ" data-en="Derash Bonus">የደራሽ ቦነስ</small><b id="bonusVal" style="font-size:13px;color:#38bdf8;">⏳ በቅርቡ</b></div>
+    </div>
+  </div>
+  <div class="quick-row">
+    <button class="qbtn qbtn-gold" onclick="switchTab('wallet');openModal('depositModal')" data-am="➕ ሂሳብ ሙላ" data-en="➕ Deposit">➕ ሂሳብ ሙላ</button>
+    <button class="qbtn qbtn-purp" onclick="switchTab('ticket')" data-am="🎫 ካርቴላዎቼ" data-en="🎫 My Tickets">🎫 ካርቴላዎቼ</button>
+  </div>
+  <div class="picker-head">
+    <h3 data-am="ካርቴላ ይምረጡ (10 ብር)" data-en="Pick Cartela (10 ETB)">ካርቴላ ይምረጡ (10 ብር)</h3>
+    <span class="count-pill" id="selCount">0 / 4</span>
+  </div>
+  <div class="cartela-grid" id="cartelaGrid"></div>
+  <div class="buy-bar" id="buyBar">
+    <div class="buy-top">
+      <div><div style="font-size:12px;color:#c4b5fd" id="buySummary">የመረጧቸው ካርቴላዎች: 0</div><div style="font-size:15px;font-weight:900;color:#fde047" id="buyCost">0 ETB</div></div>
+      <button class="btn btn-gold" onclick="buySelectedCards()">ካርቴላ ግዛ</button>
+    </div>
+    <div class="preview-strip" id="previewStrip"></div>
+  </div>
+</section>
+<section id="page-ticket" class="page">
+  <div class="ticket-top">
+    <h2>የእኔ ካርቴላዎች</h2>
+    <div style="text-align:right">
+      <button id="soundBtn" onclick="toggleSound()" style="background:#231642;color:#fde047;border:1px solid #fbbf24;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:800;margin-bottom:4px;cursor:pointer">🔊 ድምፅ: ON</button>
+      <div style="font-size:12px;font-weight:800">BALLS: <span id="ballsCount" style="color:#fde047">0/75</span> | PRIZE: <span id="ticketPrize" style="color:#6ee7b7">0.00</span></div>
+    </div>
+  </div>
+  <div class="ball-area">
+    <div class="big-ball"><div class="big-ball-inner" id="currentBall">--</div></div>
+    <div class="recent-balls" id="recentBalls"><span style="color:#c4b5fd;font-size:12px">ኳሶች ሲወጡ እዚህ ይታያሉ...</span></div>
+  </div>
+  <button class="master-btn" onclick="toggleMasterBoard()">👁️ ሙሉ ቦርድ እይ (Master Board) ▼</button>
+  <div class="master-board" id="masterBoard"><div class="mb-grid" id="mbGrid"></div></div>
+  <div id="myCardsContainer"><p style="grid-column:1/-1;text-align:center;color:#c4b5fd;padding:24px 0">እስካሁን ካርቴላ አልገዙም</p></div>
+</section>
+<section id="page-wallet" class="page">
+  <h2 style="text-align:center;margin:8px 0 4px;color:var(--gold2)">የእኔ ሂሳብ (Wallet)</h2>
+  <div class="wallet-box">
+    <div class="row">ዋና ሂሳብ: <b id="walMain">0.00 ETB</b></div>
+    <div class="sub">መጫወቻ ሂሳብ: <b id="walPlay">0.00 ETB</b></div>
+    <div class="w-btns">
+      <button class="btn btn-gold" onclick="openModal('depositModal')">+ Deposit</button>
+      <button class="btn btn-red" onclick="openModal('withdrawModal')">💸 Withdraw</button>
+    </div>
+  </div>
+  <h3 style="font-size:14px;color:var(--muted);border-bottom:1px solid var(--border);padding-bottom:8px;margin-bottom:12px">የሂሳብ ዝውውር ታሪክ (History)</h3>
+  <div id="walletHistoryList"></div>
+</section>
+<section id="page-rank" class="page">
+  <h2 style="text-align:center;color:var(--gold2);margin:8px 0 18px">🏆 አሸናፊዎች (TOP 10 RANK)</h2>
+  <div class="podium" id="podiumArea"></div>
+  <div id="rankList"></div>
+  <div class="my-rank-bar">
+    <span style="color:var(--gold2)">የእርስዎ ደረጃ: <b id="myRankNum" style="color:#fff">#--</b></span>
+    <span style="border:1px solid var(--gold);color:var(--gold2);padding:4px 10px;border-radius:8px;font-size:12px" id="myRankCards">0 ETB</span>
+  </div>
+</section>
+<section id="page-profile" class="page">
+  <div class="prof-card">
+    <div class="prof-circle" id="profAvatar">F</div>
+    <div style="font-size:17px;font-weight:900" id="profName">Feta Player</div>
+    <div style="font-size:12px;color:var(--muted);margin:3px 0" id="profPhone">09xxxxxxxx</div>
+    <div style="font-size:12px;color:var(--gold2)" id="profId">ID: #--</div>
+    <div style="display:flex;gap:6px;margin-top:10px;justify-content:center;flex-wrap:wrap">
+      <input id="profNameInput" type="text" placeholder="ስም / ዩዘር ኔም ያስገቡ..." style="padding:7px 10px;border-radius:10px;border:1px solid var(--border);background:#120826;color:#fff;font-size:12px;min-width:165px" />
+      <input id="profPhoneInput" type="tel" placeholder="ስልክ ቁጥር (09...)" style="padding:7px 10px;border-radius:10px;border:1px solid var(--border);background:#120826;color:#fff;font-size:12px;min-width:140px" />
+      <button class="btn btn-gold" style="padding:7px 12px;font-size:12px" onclick="saveProfileName()">ስም አስቀምጥ</button>
+    </div>
+  </div>
+  <div class="prof-card" style="text-align:left;padding:12px 14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <div style="font-size:12px;color:var(--gold2);font-weight:800">🤖 የራስዎ መጋበዣ ሊንክ (Share)</div>
+      <div style="font-size:11px;color:#4ade80;font-weight:800">ሪፈራል: <span id="statRefs">0</span></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <div id="refLinkText" style="font-size:12px;color:#e9d5ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">https://t.me/Adey_feta_app_bot</div>
+      <button class="btn btn-dark" style="padding:6px 12px;font-size:12px" onclick="copyRef()">Copy</button>
+    </div>
+  </div>
+  <div class="stat-2">
+    <div class="stat-box"><div style="font-size:11px;color:var(--muted);margin-bottom:4px">ካርቴላ (Ticket)</div><div style="font-size:20px;font-weight:900;color:var(--pink)" id="statTickets">0</div></div>
+    <div class="stat-box"><div style="font-size:11px;color:var(--muted);margin-bottom:4px">ያሸነፉት (Won)</div><div style="font-size:20px;font-weight:900;color:var(--gold2)" id="statWon">0.00 ETB</div></div>
+  </div>
+  <div class="menu-row gold" onclick="openModal('promoModal')"><span>🎟️ ፕሮሞ ኮድ (Promo Code)</span><span>›</span></div>
+  <div class="menu-row" onclick="ownerTogglePauseFromUi()" id="ownerPauseRow"><span>⏸️ ጨዋታ አቁም / አስጀምር (Pause / Resume)</span><span>›</span></div>
+</section>
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-home" onclick="switchTab('home')"><span class="ico">🏠</span><span>Home</span></button>
+  <button class="nav-btn" id="nav-ticket" onclick="switchTab('ticket')"><span class="ico">🎫</span><span>Ticket</span></button>
+  <button class="nav-btn" id="nav-wallet" onclick="switchTab('wallet')"><span class="ico">💰</span><span>Wallet</span></button>
+  <button class="nav-btn" id="nav-rank" onclick="switchTab('rank')"><span class="ico">🏆</span><span>Rank</span></button>
+  <button class="nav-btn" id="nav-profile" onclick="switchTab('profile')"><span class="ico">👤</span><span>Profile</span></button>
+</nav>
+  <div class="modal-bg" id="depositModal">
+  <div class="modal">
+    <h3>💰 ዲፖዚት (Telebirr)</h3>
+    <div style="background:#120826;border:1px solid rgba(251,191,36,0.35);border-radius:10px;padding:8px 10px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <div>
+        <div style="font-size:11px;color:#c4b5fd">ስም: <b style="color:#fde047" id="depReceiverName">Yibrah</b></div>
+        <div style="font-size:13px;font-weight:900;color:#fff">📞 <span id="depReceiverPhone">0945212390</span></div>
+      </div>
+      <button type="button" class="btn btn-gold" style="padding:5px 10px;font-size:11px" onclick="copyDepositPhone()">📋 Copy</button>
+    </div>
+    <div id="depCopiedNameNote" style="display:none;background:rgba(34,197,94,0.14);border:1px solid rgba(74,222,128,0.4);color:#86efac;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:800;margin-bottom:8px"></div>
+    <p style="font-size:12px;color:#c4b5fd;margin-bottom:10px">ወደ <b>0945212390</b> ብር ከላኩ በኋላ የTelebirr SMS መልዕክቱን እዚህ Paste ያድርጉ፦</p>
+    <div class="field"><label>መጠን (ETB)</label><input id="depAmount" type="number" min="10" placeholder="100" /></div>
+    <div class="field"><label>Telebirr SMS ወይም Transaction ID</label><textarea id="depSms" rows="3" placeholder="የTelebirr SMS እዚህ ያስገቡ..."></textarea></div>
+    <div id="depStatusMsg" style="display:none;border-radius:10px;padding:9px 11px;font-size:12px;font-weight:800;margin-bottom:10px;line-height:1.45;text-align:center;"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn btn-dark" onclick="closeModal('depositModal')">ዝጋ</button>
+      <button class="btn btn-gold" onclick="submitDeposit()">ላክ</button>
+    </div>
+  </div>
+</div>
+<div class="modal-bg" id="withdrawModal">
+  <div class="modal">
+    <h3>💸 ወጪ ማድረግ (Withdraw)</h3>
+    <div class="field"><label>ዘዴ</label><select id="withMethod"><option value="Telebirr">Telebirr (ቴሌብር)</option><option value="CBE Bank">CBE Bank</option></select></div>
+    <div class="field"><label>ስልክ / አካውንት ቁጥር</label><input id="withAcc" type="text" placeholder="09xxxxxxxx" /></div>
+    <div class="field"><label>መጠን (ETB)</label><input id="withAmt" type="number" min="10" placeholder="200" /></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn btn-dark" onclick="closeModal('withdrawModal')">ዝጋ</button>
+      <button class="btn btn-red" onclick="submitWithdraw()">ጠይቅ</button>
+    </div>
+  </div>
+</div>
+<div class="modal-bg" id="rulesModal">
+  <div class="modal">
+    <h3>📖 የጨዋታው መመሪያ እና ደንብ</h3>
+    <p style="font-size:13px;color:#e9d5ff;line-height:1.6;margin-bottom:14px">1. ከ 1 እስከ 100 ካርቴላዎች እስከ 4 ካርቴላ መምረጥ ይችላሉ።<br>2. የ45 ሰከንድ ቆጣሪው ሲያልቅ ኳሶች በራስ-ሰር ይጠራሉ።<br>3. አግድም፣ ቀጥታ ወይም ሰያፍ መስመር ሲሞሉ <b>BINGO</b> በማለት ያሸንፋሉ!</p>
+    <button class="btn btn-gold" style="width:100%" onclick="closeModal('rulesModal')">ተረድቻለሁ</button>
+  </div>
+</div>
+<div class="modal-bg" id="promoModal">
+  <div class="modal">
+    <h3>🎟️ ፕሮሞ ኮድ (Promo Code)</h3>
+    <div class="field"><input id="promoInput" type="text" placeholder="ኮድ ያስገቡ..." /></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn btn-dark" onclick="closeModal('promoModal')">ዝጋ</button>
+      <button class="btn btn-gold" onclick="toast('ፕሮሞ ኮድ በቅርቡ ይጀምራል!')">አረጋግጥ</button>
+    </div>
+  </div>
+</div>
+
+<div id="winnerOverlay" onclick="this.classList.remove('show')">
+  <div class="win-top-note">✨ ሽልማት ገቢ እየተደረገ ነው... ✨</div>
+  <div class="win-sub">አሸናፊ (WINNER)</div>
+  <div class="win-bingo-title">BINGO!</div>
+  <div class="win-card-box"><div class="win-grid" id="winCardGrid"></div></div>
+  <div class="win-name" id="winNameEl">-</div>
+  <div class="win-phone" id="winPhoneEl">ስልክ: 09XXXXXX</div>
+  <div class="win-cartela">አሸናፊ ካርቴላ: <b id="winCardNumEl">#-</b></div>
+  <div class="win-prize-box">
+    <div class="win-prize-lbl">የገንዘብ ሽልማት (PRIZE)</div>
+    <div class="win-prize-val" id="winPrizeEl">0 ETB</div>
+  </div>
+</div>
+
+
+<div id="pauseOverlay">
+  <div style="font-size:42px;margin-bottom:10px">⏸️</div>
+  <h2 style="color:#fde047;margin-bottom:8px">ጨዋታው ለጊዜው ተቋርጧል (Paused)</h2>
+  <p style="font-size:13px;color:#e9d5ff;max-width:340px;line-height:1.6;margin-bottom:16px">ለአጭር ጊዜ የጥገና/እረፍት ስራ ላይ ስለሆንን በቅርቡ በሰላም እንመለሳለን። እባክዎ ትንሽ ቆይተው ይሞክሩ።</p>
+  <button class="btn btn-dark" onclick="ownerTogglePauseFromUi()" id="unpauseBtn" style="display:none">▶️ ጨዋታውን አስጀምር (Resume)</button>
+</div>
+
+<script>
+const SUPABASE_URL = "https://njvpyyemxvjrvbijrnqr.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5qdnB5eWVteHZqcnZiaWpybnFyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwNjY4MzIsImV4cCI6MjExMjY0MjgzMn0.y7oSDQeXO9xFGuwQi8Ne7A9BOOtLl_fwOwgPPveGusc";
+
+const RENDER_URL = "https://feta-bot-server.onrender.com";
+const SUPPORT_URL = "https://t.me/FETA_Bingosupport26";
+const OWNER_ID = "7833483510";
+const CARD_PRICE = 10;
+const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+if (tg) { tg.ready(); tg.expand(); }
+function parseTgInitUser() {
+  if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) {
+    return tg.initDataUnsafe.user;
+  }
+  try {
+    const rawHash = (window.location.hash || "").slice(1);
+    const p1 = new URLSearchParams(rawHash);
+    let dataStr = p1.get("tgWebAppData");
+    if (!dataStr && window.name) {
+      try {
+        const wn = JSON.parse(window.name);
+        if (wn && wn.eventType === "web_app_data_received" && wn.eventData && wn.eventData.initData) dataStr = wn.eventData.initData;
+      } catch (e) {}
+    }
+    if (dataStr) {
+      const uRaw = new URLSearchParams(dataStr).get("user");
+      if (uRaw) return JSON.parse(uRaw);
+    }
+  } catch (e) {}
+  return {};
+}
+const tgUser = parseTgInitUser();
+const userId = String(tgUser.id || "guest_" + (localStorage.getItem("feta_gid") || (() => { const r = Math.random().toString(36).slice(2, 10); localStorage.setItem("feta_gid", r); return r; })()));
+const userName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") || tgUser.username || "Feta Player";
+let state = { lang: "am", mainWallet: 0, playWallet: 0, phone: "09xxxxxxxx", selectedNums: [], myCards: [], takenNums: [], calledBalls: [], prize: 0, lastWinRound: null };
+let soundOn = true, roundSec = 45, roundPhase = "waiting", callTimer = null, audioCtx = null;
+const CALL_MAP = {"1":[0.0,1.684],"2":[1.984,1.462],"3":[3.746,1.952],"4":[5.998,2.028],"5":[8.327,1.692],"6":[10.319,1.817],"7":[12.436,1.854],"8":[14.59,1.844],"9":[16.734,1.713],"10":[18.747,1.556],"11":[20.603,1.901],"12":[22.804,1.986],"13":[25.09,1.939],"14":[27.329,1.925],"15":[29.554,2.189],"16":[32.044,1.461],"17":[33.805,1.592],"18":[35.696,1.608],"19":[37.604,1.77],"20":[39.673,1.321],"21":[41.295,2.04],"22":[43.635,1.819],"23":[45.754,2.309],"24":[48.363,2.385],"25":[51.048,2.049],"26":[53.397,2.174],"27":[55.871,2.211],"28":[58.382,2.201],"29":[60.883,2.07],"30":[63.253,1.377],"31":[64.93,2.166],"32":[67.396,1.945],"33":[69.64,2.435],"34":[72.375,2.511],"35":[75.186,2.175],"36":[77.661,2.3],"37":[80.26,2.336],"38":[82.897,2.327],"39":[85.524,2.196],"40":[88.019,1.316],"41":[89.635,2.035],"42":[91.971,1.814],"43":[94.084,2.304],"44":[96.688,2.38],"45":[99.368,2.043],"46":[101.711,2.154],"47":[104.165,2.19],"48":[106.655,2.181],"49":[109.136,2.05],"50":[111.486,1.557],"51":[113.343,2.276],"52":[115.92,2.055],"53":[118.275,2.545],"54":[121.12,2.621],"55":[124.041,2.285],"56":[126.626,2.41],"57":[129.336,2.447],"58":[132.082,2.437],"59":[134.819,2.306],"60":[137.425,1.404],"61":[139.129,2.268],"62":[141.698,2.047],"63":[144.045,2.537],"64":[146.882,2.613],"65":[149.795,2.277],"66":[152.372,2.402],"67":[155.074,2.439],"68":[157.813,2.429],"69":[160.542,2.298],"70":[163.14,1.466],"71":[164.906,2.186],"72":[167.392,1.964],"73":[169.656,2.454],"74":[172.41,2.53],"75":[175.24,2.194]};
+const CALLER_AUDIO_URI = "caller.mp3";
+let callerBuf = null, callerRaw = null, callerSrc = null, callerLoading = false, voiceUnlocked = false, pendingBall = null;
+async function loadCallerBuf() {
+  if (callerBuf || callerLoading) return;
+  callerLoading = true;
+  try {
+    if (!callerRaw) {
+      const res = await fetch(CALLER_AUDIO_URI);
+      if (!res.ok) throw new Error("audio missing");
+      callerRaw = await res.arrayBuffer();
+    }
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") await audioCtx.resume().catch(() => {});
+    callerBuf = await audioCtx.decodeAudioData(callerRaw.slice(0));
+    if (pendingBall && soundOn) {
+      const b = pendingBall; pendingBall = null; speakBall(b);
+    }
+  } catch (e) {}
+  callerLoading = false;
+}
+function unlockVoice() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+  if (!voiceUnlocked) { voiceUnlocked = true; loadCallerBuf(); }
+}
+fetch(CALLER_AUDIO_URI).then(r => r.ok ? r.arrayBuffer() : null).then(a => { if (a) { callerRaw = a; loadCallerBuf(); } }).catch(() => {});
+document.addEventListener("touchstart", unlockVoice, { passive: true });
+document.addEventListener("click", unlockVoice);
+
+document.addEventListener("visibilitychange", function() {
+  if (!document.hidden && soundOn) {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const prom = (audioCtx.state === "suspended") ? audioCtx.resume().catch(() => {}) : Promise.resolve();
+      prom.then(() => {
+        if (!callerBuf) {
+          pendingBall = state.calledBalls[state.calledBalls.length - 1] || null;
+          loadCallerBuf();
+        } else if (state.calledBalls && state.calledBalls.length) {
+          speakBall(state.calledBalls[state.calledBalls.length - 1]);
+        }
+      });
+    } catch (e) {}
+  }
+});
+window.addEventListener("pageshow", function() {
+  if (soundOn) {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      if (!callerBuf) loadCallerBuf();
+    } catch (e) {}
+  }
+});
+
+function toggleSound() {
+  soundOn = !soundOn;
+  const b = document.getElementById("soundBtn");
+  if (b) {
+    b.textContent = soundOn ? "🔊 ድምፅ: ON" : "🔇 ድምፅ: OFF";
+    b.style.color = soundOn ? "#fde047" : "#c4b5fd";
+  }
+  if (soundOn) {
+    unlockVoice();
+    speakBall(state.calledBalls[state.calledBalls.length - 1] || 7);
+  } else if (callerSrc) {
+    try { callerSrc.stop(); } catch (e) {}
+  }
+}
+function getBallLabel(n) { const num = Number(n); return (num<=15?"B":num<=30?"I":num<=45?"N":num<=60?"G":"O") + num; }
+function speakBall(n) {
+  if (!soundOn || !n) return;
+  const seg = CALL_MAP[Number(n)];
+  if (!seg) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    if (!callerBuf) { pendingBall = n; loadCallerBuf(); return; }
+    if (callerSrc) { try { callerSrc.stop(); } catch (e) {} }
+    const src = audioCtx.createBufferSource();
+    src.buffer = callerBuf;
+    const gain = audioCtx.createGain();
+    gain.gain.value = 1.3;
+    src.connect(gain);
+    gain.connect(audioCtx.destination);
+    src.start(0, Number(seg[0]), Number(seg[1]) + 0.08);
+    callerSrc = src;
+  } catch (e) {}
+}
+function toast(msg, err = false) { const t = document.getElementById("toast"); t.textContent = msg; t.style.background = err ? "#e11d48" : "#7e22ce"; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 3000); }
+function syncModalBodyClass() {
+  const anyOpen = !!document.querySelector(".modal-bg.open");
+  document.body.classList.toggle("modal-open", anyOpen);
+}
+
+function copyDepositPhone() {
+  const ph = (document.getElementById("depReceiverPhone") && document.getElementById("depReceiverPhone").textContent) || "0945212390";
+  const nm = (document.getElementById("depReceiverName") && document.getElementById("depReceiverName").textContent) || userName || "Telebirr";
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(ph).catch(() => {});
+  }
+  const note = document.getElementById("depCopiedNameNote");
+  if (note) {
+    note.style.display = "block";
+    note.textContent = "✅ ኮፒ ተደርጓል (" + ph + ") — የቴሌብር ስም: " + nm;
+  }
+  toast("📋 ኮፒ ተደርጓል! ስም: " + nm);
+}
+
+function openModal(id) { document.getElementById(id).classList.add("open"); syncModalBodyClass(); }
+function closeModal(id) { document.getElementById(id).classList.remove("open"); syncModalBodyClass(); }
+function switchTab(tab) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("page-" + tab).classList.add("active");
+  document.getElementById("nav-" + tab).classList.add("active");
+  const orb = document.getElementById("derashOrb");
+  if (orb) orb.style.display = (tab === "home") ? "flex" : "none";
+  if (tab === "wallet") loadTransactions();
+  if (tab === "rank") loadRanks();
+}
+function setLang(l) { state.lang = l; document.getElementById("btnAM").classList.toggle("active", l === "am"); document.getElementById("btnEN").classList.toggle("active", l === "en"); document.querySelectorAll("[data-am]").forEach(el => { el.textContent = el.getAttribute("data-" + l); }); }
+async function sbFetch(path, opts = {}) {
+  const res = await fetch(SUPABASE_URL + "/rest/v1/" + path, { ...opts, headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + SUPABASE_ANON_KEY, "Content-Type": "application/json", ...(opts.headers || {}) } });
+  if (!res.ok) throw new Error(await res.text());
+  const txt = await res.text();
+  return txt ? JSON.parse(txt) : null;
+}
+
+
+function saveProfileName() {
+  const inp = document.getElementById("profNameInput");
+  const phInp = document.getElementById("profPhoneInput");
+  const clean = (inp && inp.value ? inp.value : "").trim();
+  const cleanPhone = (phInp && phInp.value ? phInp.value : "").trim();
+  if (!clean && !cleanPhone) return toast("እባክዎ ስም ወይም ስልክ ቁጥር ያስገቡ", true);
+  if (clean) {
+    localStorage.setItem("feta_custom_name", clean);
+    document.getElementById("hdrName").textContent = clean;
+    document.getElementById("profName").textContent = clean;
+    document.getElementById("hdrAvatar").textContent = clean[0].toUpperCase();
+    document.getElementById("profAvatar").textContent = clean[0].toUpperCase();
+  }
+  if (cleanPhone) {
+    localStorage.setItem("feta_custom_phone", cleanPhone);
+    state.phone = cleanPhone;
+    if (document.getElementById("hdrPhone")) document.getElementById("hdrPhone").textContent = cleanPhone;
+    if (document.getElementById("profPhone")) document.getElementById("profPhone").textContent = cleanPhone;
+  }
+  if (state.walletId) {
+    const patchObj = {};
+    if (clean) patchObj.full_name = clean;
+    if (cleanPhone) patchObj.phone = cleanPhone;
+    sbFetch("wallets?id=eq." + state.walletId, { method: "PATCH", body: JSON.stringify(patchObj) }).catch(() => {});
+  }
+  toast("✅ መረጃዎ ተቀምጧል!");
+}
+
+function editDisplayName() {
+  const cur = document.getElementById("hdrName").textContent || userName;
+  const next = prompt("ስምዎን / ዩዘር ኔምዎን ያስገቡ:", cur === "Feta Player" ? "" : cur);
+  if (!next || !next.trim()) return;
+  const clean = next.trim();
+  localStorage.setItem("feta_custom_name", clean);
+  document.getElementById("hdrName").textContent = clean;
+  document.getElementById("profName").textContent = clean;
+  document.getElementById("hdrAvatar").textContent = clean[0].toUpperCase();
+  document.getElementById("profAvatar").textContent = clean[0].toUpperCase();
+  if (state.walletId) {
+    sbFetch("wallets?id=eq." + state.walletId, { method: "PATCH", body: JSON.stringify({ full_name: clean }) }).catch(() => {});
+  }
+  toast("✅ ስም ተቀይሯል: " + clean);
+}
+
+
+function getReferralInviterId() {
+  try {
+    const sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(window.location.search).get("start") || new URLSearchParams(window.location.search).get("startapp") || "";
+    const clean = String(sp || "").trim();
+    if (!clean || clean === userId) return "";
+    return clean;
+  } catch (e) { return ""; }
+}
+const INVITE_BONUS_AMOUNT = 10;
+async function creditInviterBonus(inviterId) {
+  if (!inviterId || inviterId === userId) return;
+  const key = "feta_inv_credited_" + encodeURIComponent(userId);
+  if (localStorage.getItem(key) === "1") return;
+  try {
+    const bonusDetail = "Invite Bonus (" + userId + ")";
+    const [rows, dupTx] = await Promise.all([
+      sbFetch("wallets?user_id=eq." + encodeURIComponent(inviterId) + "&limit=1").catch(() => null),
+      sbFetch("transactions?detail=eq." + encodeURIComponent(bonusDetail) + "&limit=1").catch(() => [])
+    ]);
+    if (Array.isArray(dupTx) && dupTx.length > 0) {
+      localStorage.setItem(key, "1");
+      return;
+    }
+    if (rows && rows.length) {
+      const iw = rows[0];
+      const curPlay = Number(iw.play_balance || 0);
+      const newPlay = Number((curPlay + INVITE_BONUS_AMOUNT).toFixed(2));
+      await sbFetch("wallets?id=eq." + iw.id, {
+        method: "PATCH",
+        body: JSON.stringify({ play_balance: newPlay })
+      });
+      await sbFetch("transactions", {
+        method: "POST",
+        body: JSON.stringify({
+          wallet_id: iw.id,
+          tx_type: "bonus",
+          amount: INVITE_BONUS_AMOUNT,
+          detail: bonusDetail
+        })
+      }).catch(() => {});
+      localStorage.setItem(key, "1");
+    }
+  } catch (e) {}
+}
+async function refreshReferralCount() {
+  try {
+    const invRows = await sbFetch("wallets?select=id&referred_by=eq." + encodeURIComponent(userId)).catch(() => null);
+    const el = document.getElementById("statRefs");
+    if (el && Array.isArray(invRows)) el.textContent = String(invRows.length);
+  } catch (e) {}
+}
+
+
+let gamePaused = false;
+function applyPauseState(paused) {
+  gamePaused = !!paused;
+  const ov = document.getElementById("pauseOverlay");
+  const ub = document.getElementById("unpauseBtn");
+  if (ov) ov.classList.toggle("show", gamePaused && userId !== OWNER_ID);
+  if (ub) ub.style.display = (gamePaused && userId === OWNER_ID) ? "inline-block" : "none";
+}
+function ownerTogglePauseFromUi() {
+  if (userId !== OWNER_ID && prompt("Admin PIN ያስገቡ:") !== "4521") return;
+  const next = !gamePaused;
+  localStorage.setItem("feta_game_paused", next ? "1" : "0");
+  applyPauseState(next);
+  toast(next ? "⏸️ ጨዋታው ለጊዜው ቆሟል" : "▶️ ጨዋታው እንደገና ተጀምሯል");
+}
+try { localStorage.removeItem("feta_game_paused"); } catch (e) {}
+applyPauseState(false);
+
+function checkOwnerMenu() {
+  const b = document.getElementById("ownerMenuBtn");
+  if (!b) return;
+  if (userId === OWNER_ID || !tg || !tg.initDataUnsafe || !tg.initDataUnsafe.user || !tg.initDataUnsafe.user.id) {
+    b.style.display = "block";
+    b.onclick = function() {
+      if (userId === OWNER_ID) { window.location.href = "admin.html"; return; }
+      const p = prompt("Admin PIN ያስገቡ:");
+      if (p === "4521") window.location.href = "admin.html";
+      else if (p !== null) toast("❌ PIN ስህተት ነው", true);
+    };
+  }
+}
+async function initUser() {
+  checkOwnerMenu();
+  document.getElementById("hdrName").textContent = userName;
+  document.getElementById("profName").textContent = userName;
+  document.getElementById("hdrAvatar").textContent = userName[0].toUpperCase();
+  document.getElementById("profAvatar").textContent = userName[0].toUpperCase();
+  document.getElementById("profId").textContent = "ID: #" + userId;
+  document.getElementById("refLinkText").textContent = "https://t.me/Adey_feta_app_bot?start=" + userId;
+  try {
+    const rawRows = await sbFetch("wallets?or=(user_id.eq." + encodeURIComponent(userId) + ",username.eq." + encodeURIComponent(userName) + ",username.eq.tg_" + encodeURIComponent(userId) + ")&limit=10");
+    const rows = Array.isArray(rawRows) && rawRows.length
+      ? [...rawRows].sort((a, b) => (Number(b.balance || 0) + Number(b.play_balance || 0)) - (Number(a.balance || 0) + Number(a.play_balance || 0)))
+      : [];
+    if (rows && rows.length) {
+      const w = rows[0];
+      if (w.is_banned) { document.body.innerHTML = "<h2 style='padding:40px;text-align:center;color:#f87171;'>🚫 Account Banned</h2>"; return; }
+      state.walletId = w.id; state.mainWallet = Number(w.balance || 0); state.playWallet = Number(w.play_balance || 0); state.phone = w.phone || state.phone; if (Number(w.total_deposited || 0) > 0) state._hasRealDeposit = true;
+      sbFetch("transactions?wallet_id=eq." + w.id + "&tx_type=eq.deposit&limit=10").then(dRows => { if (Array.isArray(dRows) && dRows.some(t => !/Main\s*->\s*Play/i.test(String(t.detail || "")))) state._hasRealDeposit = true; }).catch(() => {});
+      
+      const rawDbName = (w.full_name || "").trim();
+      const hasRealName = rawDbName && !/^09\d{7,8}$/.test(rawDbName.replace(/\s+/g, ""));
+      const activeName = hasRealName ? rawDbName : userName;
+      const anyPhoneRow = rows.find(x => x.phone && String(x.phone).trim() && !/^09x+$/i.test(String(x.phone).trim()));
+      const foundPhone = (w.phone && !/^09x+$/i.test(String(w.phone).trim()) ? w.phone : "") || (anyPhoneRow ? anyPhoneRow.phone : "") || (/^09\d{7,8}$/.test(rawDbName.replace(/\s+/g, "")) ? rawDbName : "");
+      const savedPhone = foundPhone ? String(foundPhone).trim() : ("ID: " + userId);
+      state.phone = savedPhone;
+      document.getElementById("hdrName").textContent = activeName;
+      document.getElementById("profName").textContent = activeName; if (document.getElementById("profNameInput")) document.getElementById("profNameInput").value = activeName;
+      document.getElementById("hdrAvatar").textContent = activeName[0].toUpperCase();
+      document.getElementById("profAvatar").textContent = activeName[0].toUpperCase();
+      if (document.getElementById("hdrPhone")) document.getElementById("hdrPhone").textContent = savedPhone;
+      if (document.getElementById("profPhone")) document.getElementById("profPhone").textContent = savedPhone; if (document.getElementById("profPhoneInput")) document.getElementById("profPhoneInput").value = foundPhone ? String(foundPhone).trim() : "";
+      if (!w.user_id) await sbFetch("wallets?id=eq." + w.id, { method: "PATCH", body: JSON.stringify({ user_id: userId, full_name: activeName }) });
+    } else {
+      const created = await sbFetch("wallets", {
+        method: "POST",
+        headers: { "Prefer": "return=representation" },
+        body: JSON.stringify(Object.assign({ user_id: userId, username: userName, full_name: userName, balance: 0, play_balance: 0 }, getReferralInviterId() ? { referred_by: getReferralInviterId() } : {}))
+      }).catch(() => null);
+      if (created && created[0]) {
+        const inv = getReferralInviterId();
+        if (inv) creditInviterBonus(inv);
+        state.walletId = created[0].id;
+        state.mainWallet = Number(created[0].balance || 0);
+        state.playWallet = Number(created[0].play_balance || 0);
+        state._hasRealDeposit = false;
+      } 
+      
+      
+      const savedName = (localStorage.getItem("feta_custom_name") || "").trim();
+      if (savedName) {
+        document.getElementById("hdrName").textContent = savedName;
+        document.getElementById("profName").textContent = savedName;
+        document.getElementById("hdrAvatar").textContent = savedName[0].toUpperCase();
+        document.getElementById("profAvatar").textContent = savedName[0].toUpperCase();
+      }
+    }
+    renderBalances(); loadTransactions(); updateOnlineCount(null); refreshReferralCount();
+  } catch (e) { console.error(e); toast("ERR: " + (e.message || e), true); }
+}
+function renderBalances() {
+  const m = state.mainWallet.toFixed(2), p = state.playWallet.toFixed(2);
+  document.getElementById("hdrMain").textContent = m;
+  if (document.getElementById("hdrPlay")) document.getElementById("hdrPlay").textContent = p;
+  document.getElementById("walMain").textContent = m + " ETB";
+  document.getElementById("walPlay").textContent = p + " ETB";
+  document.getElementById("hdrPhone").textContent = state.phone;
+  document.getElementById("profPhone").textContent = state.phone;
+}
+function renderGrid() {
+  const grid = document.getElementById("cartelaGrid"); grid.innerHTML = "";
+  for (let i = 1; i <= 400; i++) {
+    const d = document.createElement("button"); d.className = "cnum"; d.textContent = i;
+    if (state.myCards.some(c => c.num === i)) d.classList.add("mine");
+    else if (state.takenNums.includes(i)) { d.classList.add("taken"); d.onclick = () => toast("⚠️ ካርቴላ #" + i + " በሌላ ተጫዋች ተይዟል!", true); }
+    else { if (state.selectedNums.includes(i)) d.classList.add("selected"); d.onclick = () => toggleNum(i); }
+    grid.appendChild(d);
+  }
+  document.getElementById("takenCount").textContent = "የተያዙ: " + state.takenNums.length;
+  updateOnlineCount(null);
+  document.getElementById("selCount").textContent = state.selectedNums.length + " / 4";
+  document.getElementById("buyBar").classList.toggle("show", state.selectedNums.length > 0);
+  document.getElementById("buySummary").textContent = "የመረጧቸው ካርቴላዎች: " + state.selectedNums.length;
+  const pStrip = document.getElementById("previewStrip");
+  if (pStrip) {
+    const hdrColors = ["#2563eb","#0284c7","#9333ea","#16a34a","#ea580c"];
+    pStrip.innerHTML = state.selectedNums.map(n => {
+      const cols = makeCardMatrix(n);
+      let cells = ["B","I","N","G","O"].map((l,ci) => `<div class="mini-hdr" style="background:${hdrColors[ci]}">${l}</div>`).join("");
+      for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) {
+        const v = cols[c][r];
+        cells += `<div class="mini-cell ${v==="FREE"?"free":""}">${v==="FREE"?"★":v}</div>`;
+      }
+      return `<div class="mini-card" onclick="toggleNum(${n})" style="cursor:pointer;position:relative" title="ለመሰረዝ ይንኩ"><div class="mini-card-num">#${n} ✕</div><div class="mini-grid">${cells}</div></div>`;
+    }).join("");
+  }
+  document.getElementById("buyCost").textContent = (state.selectedNums.length * CARD_PRICE) + " ETB";
+}
+
+function persistRoundState(roundId) {
+  try {
+    const rid = String(roundId || lastRoundId || "cur");
+    localStorage.setItem("feta_round_save", JSON.stringify({
+      rid,
+      selectedNums: state.selectedNums || [],
+      myCards: state.myCards || []
+    }));
+  } catch (e) {}
+}
+function restoreRoundState(serverRoundId) {
+  try {
+    const raw = localStorage.getItem("feta_round_save");
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (!saved || (serverRoundId && String(saved.rid) !== String(serverRoundId))) {
+      localStorage.removeItem("feta_round_save");
+      return;
+    }
+    if (Array.isArray(saved.selectedNums) && saved.selectedNums.length && !state.selectedNums.length) {
+      state.selectedNums = saved.selectedNums.filter(n => !state.takenNums.includes(n));
+    }
+    if (Array.isArray(saved.myCards) && saved.myCards.length && !state.myCards.length) {
+      state.myCards = saved.myCards;
+    }
+  } catch (e) {}
+}
+
+function toggleNum(n) {
+  const idx = state.selectedNums.indexOf(n);
+  if (idx >= 0) { state.selectedNums.splice(idx, 1); persistRoundState(lastRoundId); renderGrid(); return; }
+  const avail = Math.max(0, Number(state.playWallet || 0)) + Math.max(0, Number(state.mainWallet || 0));
+  if (avail < CARD_PRICE) {
+    toast("ባላንስ 0 ETB ነው — ካርቴላ ለመግዛት Wallet ውስጥ Deposit ያድርጉ", true);
+  } else if ((state.selectedNums.length + 1) * CARD_PRICE > avail) {
+    toast("በቂ ባላንስ የለም! ያለዎት: " + avail.toFixed(2) + " ETB", true);
+    return;
+  }
+  if (state.selectedNums.length + state.myCards.length >= 4) return toast("ከ 4 ካርቴላ በላይ መምረጥ አይቻልም", true);
+  state.selectedNums.push(n);
+  persistRoundState(lastRoundId);
+  renderGrid();
+}
+function makeCardMatrix(seed) {
+  const ranges = [[1,15],[16,30],[31,45],[46,60],[61,75]];
+  let s = seed * 9301 + 49297;
+  const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+  return ranges.map(([min, max], col) => {
+    const pool = []; for (let k = min; k <= max; k++) pool.push(k);
+    for (let k = pool.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); [pool[k], pool[j]] = [pool[j], pool[k]]; }
+    const colNums = pool.slice(0, 5); if (col === 2) colNums[2] = "FREE"; return colNums;
+  });
+}
+async function buySelectedCards() {
+  if (gamePaused) return toast("⏸️ ጨዋታው ለጊዜው ቆሟል! በቅርቡ ይጀምራል", true);
+  if (roundPhase !== "waiting") return toast("ጨዋታው ተጀምሯል! ለሚቀጥለው ዙር ይጠብቁ", true);
+  const nums = [...state.selectedNums], cost = nums.length * CARD_PRICE;
+  if (!nums.length) return toast("መጀመሪያ ካርቴላ ይምረጡ", true);
+  let availBal = Math.max(0, Number(state.playWallet || 0)) + Math.max(0, Number(state.mainWallet || 0));
+  if (availBal < cost && state.walletId) {
+    try {
+      const wNow = await sbFetch("wallets?id=eq." + state.walletId + "&select=balance,play_balance,total_deposited&limit=1").catch(() => null);
+      if (wNow && wNow[0]) {
+        state.playWallet = Number(wNow[0].play_balance || 0);
+        state.mainWallet = Number(wNow[0].balance || 0);
+        if (Number(wNow[0].total_deposited || 0) > 0) state._hasRealDeposit = true;
+        renderBalances();
+        availBal = Math.max(0, state.playWallet) + Math.max(0, state.mainWallet);
+      }
+    } catch (e) {}
+  }
+  if (availBal < cost) { toast("⚠️ በቂ ሂሳብ የለም! ቢያንስ 50 ETB ዲፖዚት አድርገው ይጫወቱ።", true); switchTab("wallet"); return; }
+  if (!state._hasRealDeposit && state.walletId) {
+    try {
+      const [wChk, dChk] = await Promise.all([
+        sbFetch("wallets?id=eq." + state.walletId + "&select=total_deposited&limit=1").catch(() => null),
+        sbFetch("transactions?wallet_id=eq." + state.walletId + "&tx_type=eq.deposit&limit=10").catch(() => [])
+      ]);
+      const depTotal = (wChk && wChk[0]) ? Number(wChk[0].total_deposited || 0) : 0;
+      const hasNonInt = Array.isArray(dChk) && dChk.some(t => !/Main\s*->\s*Play/i.test(String(t.detail || "")));
+      if (depTotal > 0 || hasNonInt) state._hasRealDeposit = true;
+    } catch (e) {}
+  }
+  if (!state._hasRealDeposit) {
+    toast("⚠️ በነጻ መጫወት አይቻልም! ጨዋታ ለመጀመር ቢያንስ 50 ETB ዲፖዚት ያድርጉ።", true);
+    switchTab("wallet");
+    return;
+  }
+  try {
+    const br = await fetch(RENDER_URL + "/buy-cards", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ nums, prizeAdd: cost * 0.7 }) });
+    const bj = await br.json();
+    if (!bj.ok) return toast("⚠️ ካርቴላው ተይዟል ወይም ዙሩ ተጀምሯል!", true);
+  } catch (e) {}
+  const safePlay = Math.max(0, Number(state.playWallet || 0));
+  const safeMain = Math.max(0, Number(state.mainWallet || 0));
+  const fromPlay = Math.min(safePlay, cost);
+  const fromMain = Math.min(safeMain, Math.max(0, cost - fromPlay));
+  state._usedRealBet = true;
+  state.playWallet = Math.max(0, Number((safePlay - fromPlay).toFixed(2)));
+  state.mainWallet = Math.max(0, Number((safeMain - fromMain).toFixed(2)));
+  // Real bets split 70% to winner prize pool and 30% to owner commission
+  state.prize += cost * 0.7;
+  state.myProfit30 = Number(((state.myProfit30 || 0) + cost * 0.3).toFixed(2));
+  nums.forEach(n => state.myCards.push({ num: n, cols: makeCardMatrix(n), marked: ["FREE"] }));
+  state.selectedNums = [];
+  persistRoundState(lastRoundId);
+  document.getElementById("livePrizeVal").textContent = state.prize.toFixed(2);
+  document.getElementById("ticketPrize").textContent = state.prize.toFixed(2);
+  renderBalances(); renderGrid(); renderMyCards(); toast("ካርቴላዎ ተገዝቷል!"); switchTab("ticket");
+  try {
+    if (state.walletId) {
+      await sbFetch("wallets?id=eq." + state.walletId, { method: "PATCH", body: JSON.stringify({ balance: state.mainWallet, play_balance: state.playWallet }) });
+      await sbFetch("transactions", { method: "POST", body: JSON.stringify({ wallet_id: state.walletId, tx_type: "bet", amount: cost, detail: "Cartelas: " + nums.join(",") }) });
+    }
+  } catch (e) {}
+}
+function getNearBingoInfo(card) {
+  const lines = [];
+  for (let i = 0; i < 5; i++) {
+    lines.push([0,1,2,3,4].map(j => [i, j]));
+    lines.push([0,1,2,3,4].map(j => [j, i]));
+  }
+  lines.push([0,1,2,3,4].map(i => [i, i]));
+  lines.push([0,1,2,3,4].map(i => [i, 4 - i]));
+  let maxHit = 0;
+  let waitingNums = new Set();
+  for (const line of lines) {
+    const missing = [];
+    let hit = 0;
+    for (const [c, r] of line) {
+      const v = card.cols[c][r];
+      if (card.marked.includes(v)) hit++;
+      else missing.push(v);
+    }
+    if (hit > maxHit) maxHit = hit;
+    if (hit === 4 && missing.length === 1) waitingNums.add(String(missing[0]));
+  }
+  return { maxHit, waitingNums: Array.from(waitingNums) };
+}
+function renderMyCards() {
+  const box = document.getElementById("myCardsContainer");
+  if (!state.myCards.length) { box.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#c4b5fd;padding:24px 0">እስካሁን ካርቴላ አልገዙም</p>'; return; }
+  box.innerHTML = state.myCards.map((card, ci) => {
+    const info = getNearBingoInfo(card);
+    const waitSet = new Set(info.waitingNums);
+    let cells = ["B","I","N","G","O"].map((l,ci) => `<div class="b-hdr c${ci}">${l}</div>`).join("");
+    for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) {
+      const val = card.cols[c][r], isFree = val === "FREE", isMarked = card.marked.includes(val);
+      const isWait = !isFree && !isMarked && waitSet.has(String(val));
+      const waitStyle = isWait ? ' style="outline:2px solid #facc15;box-shadow:0 0 8px rgba(250,204,21,0.75);color:#fde047;"' : '';
+      cells += `<div class="b-cell ${isFree ? 'free' : ''} ${isMarked ? 'marked' : ''}"${waitStyle} onclick="markCell(${ci}, '${val}')">${isFree ? "★" : val}</div>`;
+    }
+    let statusBadge = "";
+    let btnStyle = 'padding:5px 12px;font-size:12px';
+    if (info.maxHit >= 5) {
+      statusBadge = `<div style="margin:4px 0;padding:4px 8px;border-radius:8px;background:rgba(34,197,94,0.2);color:#4ade80;font-size:11px;font-weight:800;text-align:center;">🎉 BINGO ዝግጁ ነው! አሁኑኑ ይጫኑ!</div>`;
+      btnStyle = 'padding:5px 12px;font-size:12px;box-shadow:0 0 12px rgba(74,222,128,0.85);';
+    } else if (info.waitingNums.length > 0) {
+      statusBadge = `<div style="margin:4px 0;padding:4px 8px;border-radius:8px;background:rgba(250,204,21,0.18);color:#fde047;font-size:11px;font-weight:800;text-align:center;">🔥 1 ቁጥር ብቻ ቀረው! (${info.waitingNums.join(", ")})</div>`;
+    }
+    return `<div class="pcard"><div class="pcard-head"><span>ካርቴላ #${card.num}</span><button class="btn btn-gold" style="${btnStyle}" onclick="claimBingo(${ci})">BINGO!</button></div>${statusBadge}<div class="b-cols">${cells}</div></div>`;
+  }).join("");
+}
+function markCell(ci, val) {
+  if (val === "FREE") return;
+  const num = Number(val);
+  if (!state.calledBalls.includes(num)) return toast("ይህ ቁጥር ገና አልተጠራም!", true);
+  const m = state.myCards[ci].marked, idx = m.indexOf(num);
+  if (idx >= 0) m.splice(idx, 1); else m.push(num);
+  renderMyCards();
+}
+
+let shownWinnerRoundId = 0;
+function maskPhone(ph) {
+  const s = String(ph || "").trim();
+  if (s.length >= 4) return s.slice(0, 2) + "XXXXXX";
+  return "09XXXXXX";
+}
+function showWinnerScreen(name, phone, cardNum, amount, cardCols) {
+  const cols = cardCols || makeCardMatrix(Number(cardNum) || 1);
+  const grid = document.getElementById("winCardGrid");
+  if (grid) {
+    let cells = ["B","I","N","G","O"].map((l, ci) => `<div class="win-hdr c${ci}">${l}</div>`).join("");
+    for (let r = 0; r < 5; r++) {
+      for (let c = 0; c < 5; c++) {
+        const val = cols[c][r];
+        const isFree = val === "FREE";
+        const isHit = !isFree && state.calledBalls.includes(Number(val));
+        cells += `<div class="win-cell${isFree ? ' free' : ''}${isHit ? ' hit' : ''}">${isFree ? '★' : val}</div>`;
+      }
+    }
+    grid.innerHTML = cells;
+  }
+  document.getElementById("winNameEl").textContent = name || "Feta Player";
+  document.getElementById("winPhoneEl").textContent = "ስልክ: " + maskPhone(phone);
+  document.getElementById("winCardNumEl").textContent = "#" + (cardNum || "-");
+  document.getElementById("winPrizeEl").textContent = Number(amount || 0).toLocaleString("en-US", { maximumFractionDigits: 2 }) + " ETB";
+  document.getElementById("winnerOverlay").classList.add("show");
+}
+
+async function claimBingo(ci) {
+  const card = state.myCards[ci];
+  if (!card) return;
+  const has = (c, r) => card.marked.includes(card.cols[c][r]);
+  let won = false;
+  for (let i = 0; i < 5; i++) if ([0,1,2,3,4].every(j => has(i, j)) || [0,1,2,3,4].every(j => has(j, i))) won = true;
+  if ([0,1,2,3,4].every(i => has(i, i)) || [0,1,2,3,4].every(i => has(i, 4 - i))) won = true;
+  if (!won) return toast("ገና መስመር አልተሞላም!", true);
+  try {
+    const wr = await fetch(RENDER_URL + "/claim-win", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: userName, phone: maskPhone(state.phone), cardNum: card.num })
+    });
+    const wj = await wr.json().catch(() => ({}));
+    if (wj && wj.ok === false && wj.alreadyWon) {
+      return toast("ሌላ ተጫዋች ቀድሞ አሸንፏል!", true);
+    }
+  } catch (e) {}
+  if (callTimer) { clearInterval(callTimer); callTimer = null; }
+  roundPhase = "ended";
+  const winAmt = state.prize > 0 ? state.prize : (CARD_PRICE * 0.7);
+  let isRealWinner = false;
+  let curRow = null;
+  if (!state.walletId) { try { await initUser(); } catch (e) {} }
+  if (state.walletId) {
+    try {
+      const [wCurRows, dCurRows] = await Promise.all([
+        sbFetch("wallets?id=eq." + state.walletId + "&select=balance,total_won,total_deposited&limit=1").catch(() => null),
+        sbFetch("transactions?wallet_id=eq." + state.walletId + "&tx_type=eq.deposit&limit=10").catch(() => [])
+      ]);
+      curRow = (wCurRows && wCurRows[0]) ? wCurRows[0] : null;
+      const dbDepTotal = curRow ? Number(curRow.total_deposited || 0) : 0;
+      const hasNonIntDep = Array.isArray(dCurRows) && dCurRows.some(t => !/Main\s*->\s*Play/i.test(String(t.detail || "")));
+      if (dbDepTotal > 0 || hasNonIntDep) {
+        isRealWinner = true;
+        state._hasRealDeposit = true;
+      } else {
+        isRealWinner = false;
+        state._hasRealDeposit = false;
+      }
+    } catch (e) { isRealWinner = false; }
+  }
+  const winMsg = !isRealWinner
+    ? `⚠️ ዲፖዚት ያልተደረገ ድል: Main Wallet አልተጨመረም (ቢያንስ 50 ETB ዲፖዚት ያድርጉ)`
+    : `🎉 BINGO! አሸናፊ: ${userName} | ካርቴላ #${card.num} | ${winAmt.toFixed(2)} ETB`;
+  document.getElementById("roundStatusPill").textContent = winMsg;
+  toast(winMsg, !isRealWinner);
+  shownWinnerRoundId = lastRoundId || Date.now();
+  showWinnerScreen(userName, state.phone, card.num, winAmt, card.cols);
+  try {
+    const ba = new Audio(encodeURI("New Recording 15.m4a"));
+    ba.volume = 1.0;
+    ba.play().catch(() => {});
+  } catch (e) {}
+  if (state.walletId && isRealWinner && curRow) {
+    try {
+      const prevWon = Number(curRow.total_won || 0);
+      const dbBal = Number(curRow.balance || 0);
+      const finalMain = Number((dbBal + winAmt).toFixed(2));
+      state.mainWallet = finalMain;
+      renderBalances();
+      await sbFetch("wallets?id=eq." + state.walletId, {
+        method: "PATCH",
+        body: JSON.stringify({
+          balance: finalMain,
+          play_balance: Number(state.playWallet.toFixed(2)),
+          total_won: Number((prevWon + winAmt).toFixed(2))
+        })
+      });
+      await sbFetch("transactions", { method: "POST", body: JSON.stringify({ wallet_id: state.walletId, tx_type: "win", amount: winAmt, detail: "Cartela #" + card.num }) });
+    } catch (e) {}
+  } else {
+    renderBalances();
+  }
+  setTimeout(resetRound, 6500);
+}
+function toggleMasterBoard() { document.getElementById("masterBoard").classList.toggle("open"); }
+function renderMasterBoard() {
+  const g = document.getElementById("mbGrid"); g.innerHTML = "";
+  for (let i = 1; i <= 75; i++) {
+    const c = document.createElement("div"); c.className = "mb-cell" + (state.calledBalls.includes(i) ? " hit" : ""); c.textContent = i; g.appendChild(c);
+  }
+}
+
+function updateOnlineCount(g) {
+  const badge = document.getElementById("onlineBadge");
+  if (badge) badge.style.display = (typeof OWNER_ID !== "undefined" && String(userId) === String(OWNER_ID)) ? "inline-flex" : "none";
+  const el = document.getElementById("onlineCountVal");
+  if (!el) return;
+  const takenLen = (g && Array.isArray(g.takenNums)) ? g.takenNums.length : state.takenNums.length;
+  const serverOnline = g && (g.onlineCount || g.online || g.playersCount);
+  const cnt = serverOnline ? Number(serverOnline) : Math.max(1, takenLen + 1);
+  el.textContent = String(cnt);
+}
+
+let lastRoundId = 0;
+function startAutoEngine() {
+  setInterval(async () => {
+    try {
+      const r = await fetch(RENDER_URL + "/game-state");
+      const g = await r.json();
+      if (!g || !g.roundId) return;
+      if (lastRoundId && g.roundId !== lastRoundId) resetRound();
+      const isFirstPoll = !lastRoundId;
+      lastRoundId = g.roundId;
+      if (isFirstPoll) { restoreRoundState(g.roundId); renderGrid(); renderMyCards(); }
+      const prevPhase = roundPhase, prevTaken = state.takenNums.length;
+      roundPhase = g.phase; roundSec = g.sec;
+      state.takenNums = g.takenNums || [];
+      const srvPrize = Number(g.prize || 0);
+      if (srvPrize > 0) state.prize = srvPrize;
+      document.getElementById("livePrizeVal").textContent = state.prize.toFixed(2);
+      document.getElementById("ticketPrize").textContent = state.prize.toFixed(2);
+      document.getElementById("takenCount").textContent = "የተያዙ: " + state.takenNums.length;
+      const el = document.getElementById("countdownVal");
+      if (g.phase === "waiting") {
+        if (el) el.textContent = "00:" + String(Math.max(0, g.sec)).padStart(2, "0");
+        if (prevPhase !== "waiting" || prevTaken !== state.takenNums.length) renderGrid();
+      } else if (g.phase === "playing") {
+        if (el) el.textContent = "LIVE";
+        document.getElementById("roundStatusPill").textContent = "🔴 ጨዋታው እየተካሄደ ነው";
+        if (prevPhase === "waiting" && state.myCards.length > 0) {
+          switchTab("ticket");
+          document.getElementById("masterBoard")?.classList.add("open");
+        }
+        const serverBalls = Array.isArray(g.calledBalls) ? g.calledBalls : [];
+        if (serverBalls.length > state.calledBalls.length) {
+          const newOnes = serverBalls.slice(state.calledBalls.length);
+          state.calledBalls = [...serverBalls];
+          const latestB = newOnes[newOnes.length - 1];
+          document.getElementById("ballsCount").textContent = state.calledBalls.length + "/75";
+          document.getElementById("currentBall").textContent = getBallLabel(latestB);
+          document.getElementById("recentBalls").innerHTML = state.calledBalls.slice(-10).reverse().map(b => `<span class="rball">${getBallLabel(b)}</span>`).join("");
+          renderMasterBoard();
+          speakBall(latestB);
+          state.myCards.forEach(card => card.cols.forEach(col => col.forEach(v => { if (newOnes.includes(v) && !card.marked.includes(v)) card.marked.push(v); })));
+          renderMyCards();
+          for (let ci = 0; ci < state.myCards.length; ci++) {
+            const card = state.myCards[ci], has = (c, r) => card.marked.includes(card.cols[c][r]);
+            let won = false;
+            for (let i = 0; i < 5; i++) if ([0,1,2,3,4].every(j => has(i, j)) || [0,1,2,3,4].every(j => has(j, i))) won = true;
+            if ([0,1,2,3,4].every(i => has(i, i)) || [0,1,2,3,4].every(i => has(i, 4 - i))) won = true;
+            if (won) { claimBingo(ci); break; }
+          }
+          if (state.calledBalls.length >= 75 && !state.myCards.some(c => { const h=(x,y)=>c.marked.includes(c.cols[x][y]); let w=false; for(let k=0;k<5;k++) if([0,1,2,3,4].every(j=>h(k,j))||[0,1,2,3,4].every(j=>h(j,k))) w=true; if([0,1,2,3,4].every(k=>h(k,k))||[0,1,2,3,4].every(k=>h(k,4-k))) w=true; return w; })) {
+            const botNames = ["Dawit T.", "Selamawit K.", "Abel M.", "Rahel B.", "Yonas G."];
+            const ridKey = String(lastRoundId || "r75");
+            if (shownWinnerRoundId !== ridKey) {
+              shownWinnerRoundId = ridKey;
+              const bName = botNames[Number(lastRoundId || 1) % botNames.length];
+              const bCard = ((Number(lastRoundId || 1) * 19) % 380) + 1;
+              const bAmt = state.prize > 0 ? state.prize : 70;
+              showWinnerScreen(bName, "09XXXXXX", bCard, bAmt, makeCardMatrix(bCard));
+              setTimeout(resetRound, 5000);
+            }
+          }
+
+        }
+      } else if (g.phase === "ended" && g.winner) {
+        const winMsg = `🎉 BINGO! አሸናፊ: ${g.winner.name} | ካርቴላ #${g.winner.cardNum} | ${Number(g.winner.amount).toFixed(2)} ETB`;
+        document.getElementById("roundStatusPill").textContent = winMsg;
+        if (shownWinnerRoundId !== g.roundId) {
+          shownWinnerRoundId = g.roundId;
+          showWinnerScreen(g.winner.name, g.winner.phone, g.winner.cardNum, g.winner.amount);
+        }
+      }
+    } catch (e) {}
+  }, 1000);
+}
+function resetRound() {
+  const wo = document.getElementById("winnerOverlay"); if (wo) wo.classList.remove("show");
+  clearInterval(callTimer); roundPhase = "waiting"; roundSec = 45;
+  state.calledBalls = []; state.myCards = []; state.selectedNums = []; state.prize = 0;
+  try { localStorage.removeItem("feta_round_save"); } catch (e) {}
+  document.getElementById("roundStatusPill").textContent = "🟢 ካርቴላ መምረጥ ይቻላል";
+  document.getElementById("livePrizeVal").textContent = "0.00";
+  document.getElementById("ticketPrize").textContent = "0.00";
+  document.getElementById("ballsCount").textContent = "0/75";
+  document.getElementById("currentBall").textContent = "--";
+  document.getElementById("recentBalls").innerHTML = '<span style="color:#c4b5fd;font-size:12px">ኳሶች ሲወጡ እዚህ ይታያሉ...</span>';
+  renderGrid(); renderMasterBoard(); renderMyCards();
+}
+  
+    let depositBusy = false;
+function extractTelebirrTxId(raw) {
+  const txt = String(raw || "").trim();
+  const patterns = [
+    /\/receipt\/([A-Z0-9]{6,20})/i,
+    /(?:transaction\s*(?:number|id|no)|tx\s*id|ref(?:erence)?\s*(?:no|number|id)?|receipt\s*(?:no|number)?)\s*(?:is|:|#)?\s*([A-Z0-9]{5,25})/i,
+    /\b([A-Z]{2,5}[0-9][A-Z0-9]{4,18})\b/i,
+    /\b([A-Z0-9]{6,25})\b/i
+  ];
+  for (const re of patterns) {
+    const m = txt.match(re);
+    if (m && m[1]) return m[1].toUpperCase();
+  }
+  return txt.replace(/\s+/g, "").toUpperCase();
+}
+function setDepStatus(msg, type) {
+  const el = document.getElementById("depStatusMsg");
+  if (!el) return;
+  el.style.display = "block";
+  if (type === "ok") {
+    el.style.background = "rgba(34,197,94,0.16)";
+    el.style.border = "1px solid rgba(74,222,128,0.5)";
+    el.style.color = "#86efac";
+  } else if (type === "err") {
+    el.style.background = "rgba(239,68,68,0.16)";
+    el.style.border = "1px solid rgba(248,113,113,0.5)";
+    el.style.color = "#fca5a5";
+  } else {
+    el.style.background = "rgba(250,204,21,0.14)";
+    el.style.border = "1px solid rgba(250,204,21,0.45)";
+    el.style.color = "#fde047";
+  }
+  el.textContent = msg;
+}
+async function submitDeposit() {
+  if (depositBusy) return;
+  const amount = Number(document.getElementById("depAmount").value || 0);
+  const rawSms = document.getElementById("depSms").value.trim();
+  if (!amount || amount < 50) { setDepStatus("⚠️ ቢያንስ 50 ETB ያስገቡ!", "err"); return; }
+  if (!rawSms) { setDepStatus("⚠️ የTelebirr SMS ወይም Transaction ID ያስገቡ!", "err"); return; }
+  const txId = extractTelebirrTxId(rawSms);
+  if (!txId || txId.length < 5) { setDepStatus("❌ ትክክለኛ የTelebirr SMS ID ያስገቡ!", "err"); return; }
+  depositBusy = true;
+  setDepStatus("⏳ የTelebirr ደረሰኝ እየተረጋገጠ ነው (" + txId + ")... ትንሽ ይጠብቁ።", "wait");
+  try {
+    if (!state.walletId) await initUser();
+    if (!state.walletId) { setDepStatus("❌ Wallet አልተገኘም፣ እባክዎ እንደገና ይሞክሩ።", "err"); return; }
+    // 1. Check duplicate SMS ID in deposit_requests and transactions
+    const enc = encodeURIComponent(txId);
+    const [dupDep, dupTx] = await Promise.all([
+      sbFetch("deposit_requests?select=id,tx_ref,status&status=eq.approved&or=(tx_ref.ilike." + enc + ",tx_ref.ilike.*" + enc + "*)&limit=1").catch(() => []),
+      sbFetch("transactions?select=id,detail&detail=ilike.*" + enc + "*&limit=1").catch(() => [])
+    ]);
+    if ((dupDep && dupDep.length) || (dupTx && dupTx.length)) {
+      setDepStatus("❌ ይህ SMS ID (" + txId + ") ቀድሞ ተጠቅመውበታል! በድጋሚ መጠቀም አይቻልም።", "err");
+      return;
+    }
+    // 2. STRICT Telebirr receipt verification via server BEFORE crediting Play Wallet
+    let vr, vj;
+    try {
+      vr = await fetch(RENDER_URL + "/verify-telebirr", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tx_ref: txId, sms: rawSms, user_id: userId, username: "tg_" + userId })
+      });
+      vj = await vr.json();
+    } catch (netErr) {
+      setDepStatus("❌ ሰርቨሩ አልመለሰም — እባክዎ ትንሽ ቆይተው እንደገና ይሞክሩ።", "err");
+      return;
+    }
+    if (!vj || !vj.ok) {
+      const rsn = String((vj && vj.reason) ? vj.reason : "");
+      // Hard-block duplicates immediately
+      if (/ቀድሞ|duplicate|used/i.test(rsn)) {
+        setDepStatus("❌ " + rsn, "err");
+        return;
+      }
+      // If EthioTelecom receipt server is unreachable (fetch failed / timeout), queue safely as PENDING for 1-tap Admin approval
+      if (/fetch failed|timeout|abort|network|ETIMEDOUT|ECONN/i.test(rsn) || !vj) {
+        await sbFetch("deposit_requests", {
+          method: "POST",
+          body: JSON.stringify({
+            username: "tg_" + userId,
+            method: "Telebirr",
+            amount,
+            tx_ref: txId,
+            status: "pending"
+          })
+        }).catch(() => {});
+        setDepStatus("✅ ጥያቄዎ (" + amount.toFixed(2) + " ETB | ID: " + txId + ") ለAdmin ተልኳል! እንደተረጋገጠ ወደ Play Walletዎ ይገባል።", "wait");
+        document.getElementById("depAmount").value = "";
+        document.getElementById("depSms").value = "";
+        loadWalletHistory();
+        return;
+      }
+      setDepStatus("❌ " + (rsn || "የTelebirr ደረሰኝ አልተረጋገጠም! ብር አልተጨመረም።"), "err");
+      return;
+    }
+    // 3. Only after receipt verified: reload REAL credited balance from Supabase
+    const verifiedAmt = Number(vj.amount || 0);
+    const wRows = await sbFetch("wallets?id=eq." + state.walletId + "&limit=1").catch(() => null);
+    if (wRows && wRows[0]) {
+      state.playWallet = Number(wRows[0].play_balance || 0);
+      state.mainWallet = Number(wRows[0].balance || 0);
+    } else {
+      state.playWallet = Number((Number(state.playWallet || 0) + verifiedAmt).toFixed(2));
+    }
+    state._hasRealDeposit = true;
+    renderBalances();
+    setDepStatus("✅ ደረሰኙ ተረጋግጧል! " + verifiedAmt.toFixed(2) + " ETB ወደ Play Wallet ገብቷል!", "ok");
+    document.getElementById("depAmount").value = "";
+    document.getElementById("depSms").value = "";
+    loadWalletHistory();
+    setTimeout(() => closeModal("depositModal"), 1400);
+  } catch (e) {
+    toast("❌ ዲፖዚት አልተሳካም: " + (e.message || ""), true);
+  } finally {
+    depositBusy = false;
+  }
+}
+let withdrawBusy = false;
+async function submitWithdraw() {
+  if (withdrawBusy) return;
+  const method = document.getElementById("withMethod").value, account = document.getElementById("withAcc").value.trim(), amount = Number(document.getElementById("withAmt").value);
+  if (!account || amount < 100) return alert("ወጪ (Withdraw) ለማድረግ ቢያንስ 100 ETB ያስፈልጋል!");
+  withdrawBusy = true;
+  try {
+    if (!state.walletId) return alert("እባክዎ ትንሽ ይቆዩ (walletId የለም)");
+    const [wFresh, depRows] = await Promise.all([
+      sbFetch("wallets?id=eq." + state.walletId + "&select=balance,total_deposited&limit=1").catch(() => null),
+      sbFetch("transactions?wallet_id=eq." + state.walletId + "&tx_type=eq.deposit&limit=10").catch(() => [])
+    ]);
+    if (!wFresh || !wFresh[0]) {
+      return alert("⚠️ የሂሳብዎን ሁኔታ ማረጋገጥ አልተቻለም። እባክዎ ቆይተው እንደገና ይሞክሩ።");
+    }
+    const freshBal = Number(wFresh[0].balance || 0);
+    const totalDep = Number(wFresh[0].total_deposited || 0);
+    const hasRealDepTx = Array.isArray(depRows) && depRows.some(t => !/Main\s*->\s*Play/i.test(String(t.detail || "")));
+    state.mainWallet = freshBal;
+    renderBalances();
+    if (totalDep <= 0 && !hasRealDepTx) {
+      return alert("⚠️ ያለ ዲፖዚት ወጪ (Withdraw) መጠየቅ አይቻልም! መጀመሪያ ቢያንስ 50 ETB እውነተኛ ዲፖዚት አድርገው ተጫውተው ማሸነፍ እና ቢያንስ 100 ETB ማሟላት አለብዎት።");
+    }
+    if (freshBal < amount) {
+      return alert("በ Main Wallet ውስጥ በቂ ሂሳብ የለም! ያለዎት: " + freshBal.toFixed(2) + " ETB");
+    }
+    const newBal = Math.max(0, Number((freshBal - amount).toFixed(2)));
+    const h = { "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + SUPABASE_ANON_KEY, "Content-Type": "application/json" };
+    const r1 = await fetch(SUPABASE_URL + "/rest/v1/wallets?id=eq." + state.walletId, { method: "PATCH", headers: h, body: JSON.stringify({ balance: newBal }) });
+    if (!r1.ok) throw new Error(await r1.text());
+    const r2 = await fetch(SUPABASE_URL + "/rest/v1/transactions", { method: "POST", headers: h, body: JSON.stringify({ wallet_id: state.walletId, tx_type: "withdraw", amount, detail: method + ": " + account }) });
+    if (!r2.ok) throw new Error(await r2.text());
+    state.mainWallet = newBal; renderBalances();
+    toast("✅ የወጪ ጥያቄ ተልኳል!"); closeModal("withdrawModal"); loadTransactions();
+  } catch (e) {
+    alert("ERR: " + (e.message || e));
+  } finally {
+    withdrawBusy = false;
+  }
+}
+async function loadTransactions() {
+  const list = document.getElementById("walletHistoryList");
+  if (!state.walletId) return;
+  try {
+    const rows = await sbFetch("transactions?wallet_id=eq." + state.walletId + "&order=created_at.desc&limit=20");
+    if (!rows || !rows.length) { list.innerHTML = `<p style="color:#c4b5fd;text-align:center;">ታሪክ የለም</p>`; return; }
+    list.innerHTML = rows.map(tx => {
+      const isNeg = tx.tx_type === "withdraw" || tx.tx_type === "bet";
+      return `<div class="tx-item ${isNeg ? 'neg' : ''}"><div><div class="tx-title">${(tx.tx_type || "TX").toUpperCase()}</div><div class="tx-status">${tx.detail || ""}</div></div><div class="tx-amt ${isNeg ? 'neg' : 'pos'}">${isNeg ? '-' : '+'}${Number(tx.amount || 0).toFixed(2)} ETB</div></div>`;
+    }).join("");
+  } catch (e) {}
+}
+async function loadRanks() {
+  try {
+    const rows = await sbFetch("wallets?order=balance.desc&limit=50");
+    if (!rows || !rows.length) return;
+    const top10 = rows.slice(0, 10);
+    const top3 = top10.slice(0, 3);
+    document.getElementById("podiumArea").innerHTML = [top3[1], top3[0], top3[2]].map((u, idx) => {
+      if (!u) return "<div></div>";
+      const pos = idx === 0 ? 2 : idx === 1 ? 1 : 3, cls = pos === 1 ? "first" : pos === 3 ? "third" : "";
+      return `<div class="pod-card ${cls}"><div class="pod-badge">${pos}</div><div class="pod-name">${u.full_name || u.username || "Player"}</div><div class="pod-cards">${Number(u.balance || 0).toFixed(0)} ETB</div></div>`;
+    }).join("");
+    document.getElementById("rankList").innerHTML = top10.slice(3).map((u, i) => `<div class="rank-row"><div class="rank-left"><div class="rank-num">${i + 4}</div><div>${u.full_name || u.username || "Player"}</div></div><b style="color:#fde047;">${Number(u.balance || 0).toFixed(0)} ETB</b></div>`).join("");
+    const myIdx = rows.findIndex(u =>
+      (state.walletId && String(u.id) === String(state.walletId)) ||
+      (userId && String(u.user_id || "") === String(userId))
+    );
+    const rankNumEl = document.getElementById("myRankNum");
+    const rankAmtEl = document.getElementById("myRankCards");
+    if (rankNumEl) rankNumEl.textContent = myIdx >= 0 ? "#" + (myIdx + 1) : "#--";
+    const myBal = myIdx >= 0 ? Number(rows[myIdx].balance || 0) : Number(state.mainWallet || 0);
+    if (rankAmtEl) rankAmtEl.textContent = myBal.toFixed(0) + " ETB";
+  } catch (e) {}
+}
+function copyRef() { navigator.clipboard.writeText(document.getElementById("refLinkText").textContent); toast("ሊንኩ ኮፒ ተደርጓል!"); }
+function openSupport() { if (tg && tg.openTelegramLink) tg.openTelegramLink(SUPPORT_URL); else window.open(SUPPORT_URL, "_blank"); }
+renderGrid(); renderMasterBoard(); initUser(); checkOwnerMenu(); startAutoEngine();
+</script>
+
+  <div id="derashOrb">
+  <div class="orb-live"><span class="orb-dot"></span> LIVE</div>
+  <div class="orb-lbl">ደራሽ</div>
+  <div class="orb-val" id="derashOrbVal">0.00</div>
+  <div class="orb-cur">ETB</div>
+</div>
+<script>
+setInterval(function () {
+  var el = document.getElementById("derashOrbVal");
+  if (el && typeof state !== "undefined") {
+    el.textContent = Number(state.prize || 0).toFixed(2);
+  }
+}, 500);
+</script>
+</body>
+</html>
